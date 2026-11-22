@@ -31,6 +31,8 @@ Kiểm chứng môi trường ngày 2026-11-22:
 
 Máy có HTTPS inspection nên tải trực tiếp từ BOS báo lỗi CA; PaddleX fallback sang repository Hugging Face chính thức và tải đủ model. Không tắt TLS verification. Metadata cache giữ commit model detection `8e0f56fb2ef86b461d99cfc7ac5c137738985f61` và recognition `e5a92bcbc5cc1b494628e458d267778f0704fd7c`.
 
+Inference thật đầu tiên phát hiện lỗi OneDNN/PIR của PaddlePaddle 3.3.1 Windows CPU, trùng upstream [Paddle issue #79749](https://github.com/PaddlePaddle/Paddle/issues/79749); PR sửa upstream vẫn chưa merge tại thời điểm kiểm tra. Baseline vì vậy khóa `OCR_ENABLE_MKLDNN=false`. Với model medium, giới hạn detection `max=960` và ảnh JPEG 700×350 chính thức từ PaddleOCR, route HanLearn trả 200, 25 detection, 18.788 ms; đây là smoke latency, chưa phải kết quả dataset/CER Phase 09.
+
 ## Kiến trúc service
 
 Route hiện có `POST /api/v1/ocr/recognize` tiếp tục là contract duy nhất cho Flutter. Backend tạo đúng một `PaddleOcrProvider` khi ứng dụng khởi động và tái sử dụng pipeline cho mọi request; không load model trong handler. Inference đồng bộ chạy ngoài event loop, có giới hạn concurrency và timeout ở adapter. Ảnh chỉ tồn tại trong bộ nhớ trong request, không ghi file mặc định.

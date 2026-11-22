@@ -13,7 +13,7 @@
 - Ước lượng là **ngày công tham khảo cho solo developer**, có thể sửa theo thực tế. Nếu một hàng vượt 2 ngày, tách issue con trước khi bắt đầu, giữ liên kết với mã gốc.
 - Trợ lý tự tạo branch cục bộ `phase/xx` khi mở phase và tự tạo commit sau mỗi issue hoàn thành; người dùng không cần thao tác Git hộ. Mỗi hàng `HL-xx-yy` tương ứng **đúng một commit mới** trên branch cùng phase; subject chứa `[HL-xx-yy]`. Gộp code, test và tài liệu của issue vào commit đó. Chỉ sau khi cả phase đạt DoD mới fast-forward `main` cục bộ; không push.
 
-**Tiến độ cục bộ:** Phase 00–08 đã tích hợp `main`. Trên `phase/09`, `HL-09-01` đã pin PaddleOCR v3.7.0/PP-OCRv6 medium, cài dependency lock và khởi tạo hai model CPU thật; chờ commit cục bộ. Chưa tạo GitHub Issues online, chưa push.
+**Tiến độ cục bộ:** Phase 00–08 đã tích hợp `main`. Trên `phase/09`, `HL-09-01` DONE (`b29eb14`); `HL-09-02` provider/API thật đã pass 41 tests và route smoke, chờ commit cục bộ. Chưa tạo GitHub Issues online, chưa push.
 
 Quy trình Git mẫu: từ `main` đã có phase trước, tạo `git switch -c phase/00`; hoàn thành HL-00-01 rồi commit `docs(requirements): write PRD [HL-00-01]`. Sau khi tất cả issue Phase 00 và DoD đạt, chuyển về `main`, chạy `git merge --ff-only phase/00`, rồi mới tạo `phase/01`. Lặp lại đến Phase 11. Nếu fast-forward không thực hiện được, kiểm tra và xử lý lịch sử branch trước; không ép merge hoặc push.
 
@@ -164,8 +164,8 @@ Milestone `Phase-09`; label chung `phase-09`, `ocr`. **DoD:** ảnh → OCR serv
 
 | ID | Tiêu đề issue | Phụ thuộc | Ước lượng | Tiêu chí xong / bằng chứng |
 |---|---|---|---:|---|
-| HL-09-01 · PASS, chờ commit | Chốt OCR service thực tế và cấu hình | HL-08-04 | 1 | PaddleOCR v3.7.0/commit, PaddlePaddle 3.3.1, PaddleX 3.7.2, PP-OCRv6 medium CPU, contract/giới hạn/license/model hashes và môi trường tái lập đã khóa; import/pip check/pipeline init thật pass. |
-| HL-09-02 | Hiện thực Python OcrProvider và OCR API | HL-09-01, HL-06-04 | 2 | Ảnh hợp lệ/lỗi/oversize/empty/timeout xử lý đúng; model không reload mỗi request nếu nội bộ. |
+| HL-09-01 · DONE | Chốt OCR service thực tế và cấu hình | HL-08-04 | 1 | PaddleOCR v3.7.0/commit, PaddlePaddle 3.3.1, PaddleX 3.7.2, PP-OCRv6 medium CPU, contract/giới hạn/license/model hashes và môi trường tái lập đã khóa; import/pip check/pipeline init thật pass. |
+| HL-09-02 · PASS, chờ commit | Hiện thực Python OcrProvider và OCR API | HL-09-01, HL-06-04 | 2 | Singleton model, ảnh hợp lệ/lỗi/oversize/empty/timeout/queue xử lý đúng; 41 tests và real route smoke pass, oneDNN bug bị chặn. |
 | HL-09-03 | Nối Flutter Web/Android với OCR thật và Result/Edit | HL-09-02 | 2 | Ảnh → OCR → confidence → sửa → xác nhận → tra/lưu trên cả hai target; không lưu ảnh lâu dài mặc định. |
 | HL-09-04 | Tạo manifest/ground truth và cố định dev/test | HL-09-01 | 2 | Ảnh có nguồn/quyền dùng, metadata và ground truth; mục tiêu 200–300 nếu khả thi, công bố cỡ mẫu thật. |
 | HL-09-05 | Viết pipeline đánh giá CER/latency/failure | HL-09-04, HL-09-02 | 2 | Normalize trước đo; CER=(S+D+I)/N, raw predictions, latency, service/model version, lệnh tái chạy. |
