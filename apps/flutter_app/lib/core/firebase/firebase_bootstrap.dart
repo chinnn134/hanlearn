@@ -19,7 +19,7 @@ class FirebaseBootstrap {
         name: '[DEFAULT]',
         demoProjectId: 'demo-hanlearn',
       );
-      final host = kIsWeb ? 'localhost' : '10.0.2.2';
+      final host = kIsWeb ? '127.0.0.1' : '10.0.2.2';
       await auth.useAuthEmulator(host, 9099);
       firestore.useFirestoreEmulator(host, 8080);
       return;
