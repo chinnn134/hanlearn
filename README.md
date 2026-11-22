@@ -2,6 +2,8 @@
 
 HanLearn dùng **một codebase Flutter** cho Web và Android, cùng backend **Python/FastAPI**. Bản core đến Phase 08 đã có Auth/Firestore, từ điển, học tập, Dashboard và Scanner chọn/chụp/preview ảnh kèm luồng nhập tay; Web release và Android APK local-demo đã được smoke test. OCR và AI hiện chỉ có API contract/provider port; adapter mặc định trả `503 SERVICE_NOT_CONFIGURED`, chưa gọi service thật. Đây chưa phải MVP hoàn chỉnh.
 
+Phiên bản core hiện tại là **`0.8.0-core`**; Flutter package/APK dùng `0.8.0+8`. Chưa tạo tag phát hành và tuyệt đối chưa dùng tag `v1.0.0-mvp`. Xem [CHANGELOG](CHANGELOG.md) và [ghi chú bàn giao core](docs/release/core-release-notes.md) để biết phạm vi, artifact và giới hạn đã kiểm chứng.
+
 Muốn chạy demo core cô lập trên cả Web và Android, dùng hướng dẫn từng terminal tại [`docs/demo/core-local-demo.md`](docs/demo/core-local-demo.md). Không dùng production credentials khi footer báo Emulator.
 
 ## Yêu cầu môi trường
