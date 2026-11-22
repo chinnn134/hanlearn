@@ -24,3 +24,19 @@ Git download của Google Fonts trên máy chạy bị chặn do CA cục bộ; 
 ```
 
 Tập camera thật vẫn còn thiếu và phải được thu với giấy phép/đồng ý rõ, không chứa dữ liệu cá nhân. Khi thêm dữ liệu camera, dùng manifest riêng, không thay đổi test split `synthetic-v1` âm thầm.
+
+## Chạy baseline và tính CER
+
+```powershell
+.venv-ocr\Scripts\python.exe ai\experiments\run_baseline.py `
+  --cache-dir D:\ModelCache\HanLearn\PaddleX `
+  --output ai\evaluation\runs\baseline-v1\raw_predictions.jsonl `
+  --metadata ai\evaluation\runs\baseline-v1\run_metadata.json `
+  --split all --resume
+
+.venv-ocr\Scripts\python.exe ai\evaluation\evaluate_cer.py `
+  --predictions ai\evaluation\runs\baseline-v1\raw_predictions.jsonl `
+  --output ai\evaluation\runs\baseline-v1\metrics
+```
+
+`--resume` chỉ bỏ qua `image_id` đã có trong JSONL; evaluator từ chối ID trùng/lạ và image hash không khớp manifest. Kết quả baseline thật được ghi tại `docs/testing/ocr-experiment-report.md`.
