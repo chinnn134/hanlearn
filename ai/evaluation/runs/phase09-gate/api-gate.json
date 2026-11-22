@@ -1,0 +1,60 @@
+{
+  "scope": "real PaddleOCR provider through FastAPI TestClient",
+  "selected_split": "dev",
+  "representative_count": 5,
+  "results": [
+    {
+      "condition": "clear",
+      "image_id": "hls-0001",
+      "status_code": 200,
+      "edit_errors": 0,
+      "detection_count": 1,
+      "processing_time_ms": 3332,
+      "provider_version": "paddleocr-3.7.0|paddlepaddle-3.3.1|PP-OCRv6_medium_det|PP-OCRv6_medium_rec|cpu|det-max-960|mkldnn-off"
+    },
+    {
+      "condition": "multiline",
+      "image_id": "hls-0041",
+      "status_code": 200,
+      "edit_errors": 0,
+      "detection_count": 3,
+      "processing_time_ms": 4545,
+      "provider_version": "paddleocr-3.7.0|paddlepaddle-3.3.1|PP-OCRv6_medium_det|PP-OCRv6_medium_rec|cpu|det-max-960|mkldnn-off"
+    },
+    {
+      "condition": "low_contrast",
+      "image_id": "hls-0081",
+      "status_code": 200,
+      "edit_errors": 0,
+      "detection_count": 2,
+      "processing_time_ms": 3831,
+      "provider_version": "paddleocr-3.7.0|paddlepaddle-3.3.1|PP-OCRv6_medium_det|PP-OCRv6_medium_rec|cpu|det-max-960|mkldnn-off"
+    },
+    {
+      "condition": "blur",
+      "image_id": "hls-0121",
+      "status_code": 200,
+      "edit_errors": 0,
+      "detection_count": 2,
+      "processing_time_ms": 4049,
+      "provider_version": "paddleocr-3.7.0|paddlepaddle-3.3.1|PP-OCRv6_medium_det|PP-OCRv6_medium_rec|cpu|det-max-960|mkldnn-off"
+    },
+    {
+      "condition": "skew",
+      "image_id": "hls-0161",
+      "status_code": 200,
+      "edit_errors": 0,
+      "detection_count": 2,
+      "processing_time_ms": 4002,
+      "provider_version": "paddleocr-3.7.0|paddlepaddle-3.3.1|PP-OCRv6_medium_det|PP-OCRv6_medium_rec|cpu|det-max-960|mkldnn-off"
+    }
+  ],
+  "corrupt_image": {
+    "status_code": 422,
+    "error_code": "INVALID_IMAGE"
+  },
+  "unsupported_media": {
+    "status_code": 415,
+    "error_code": "UNSUPPORTED_IMAGE"
+  }
+}

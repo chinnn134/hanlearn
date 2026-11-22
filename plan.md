@@ -1,6 +1,6 @@
 # HanLearn AI — kế hoạch thực thi
 
-> Phiên bản 2.9, cập nhật 2026-11-23 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–08 đã đạt DoD cục bộ; Phase 09 đang triển khai; không push.
+> Phiên bản 3.0, cập nhật 2026-11-23 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–09 đã đạt DoD cục bộ; không push.
 
 ## 1. Mục tiêu và thay đổi thứ tự
 
@@ -32,7 +32,7 @@ Sản phẩm cuối: đăng nhập → chụp/tải ảnh chữ Hán giản th�
 | 06 | UI ảnh và contract OCR/AI | 00–05 | Image picker/preview, adapter, chưa có OCR/AI thật | DONE |
 | 07 | Kiểm thử core, bảo mật | 01–06 | E2E nhập tay, Rules, Web/Android | DONE |
 | 08 | Build và demo bản core | 07 | Web/APK core, hướng dẫn chạy và giới hạn | DONE |
-| 09 | **Tích hợp OCR thật** | 06, 08; PaddleOCR đã chọn | Ảnh → OCR → sửa → tra/lưu; CER/latency | IN PROGRESS |
+| 09 | **Tích hợp OCR thật** | 06, 08; PaddleOCR đã chọn | Ảnh → OCR → sửa → tra/lưu; CER/latency | DONE |
 | 10 | **Tích hợp AI API thật** | 03, 08; key/service sẵn | Giải thích, validation/quota/fallback/rubric | NOT STARTED |
 | 11 | Nghiệm thu cuối, báo cáo, release | 09, 10 | E2E đầy đủ, thực nghiệm, hồ sơ bảo vệ | NOT STARTED |
 
@@ -129,8 +129,8 @@ Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 
 - [x] Tạo `hanlearn-synthetic-v1`: 200 ảnh tự sinh có nguồn/quyền, SHA-256, ground truth và metadata; 160 dev/40 test cân bằng 5 điều kiện, không trùng hash. Khóa rõ synthetic không đại diện camera. Bằng chứng: `HL-09-04`, `docs/testing/ocr-dataset-v1.md`.
 - [x] Định nghĩa normalize NFC/whitespace, CER = (S+D+I)/N, latency/failure và chạy pipeline thật trên 200 ảnh cố định. Kết quả raw/normalized CER 0, failure 0/200, median 6.476,5 ms, p95 7.623,1 ms; raw prediction và metrics có hash/lệnh tái chạy. Đây là ceiling effect synthetic, không đại diện camera. Bằng chứng: `HL-09-05`, `docs/testing/ocr-experiment-report.md`.
 - [x] So sánh ảnh gốc với OpenCV grayscale+CLAHE trên đủ 160 ảnh dev, giữ nguyên test: CER/failure đều 0; median inference giảm 37,64%, p95 giảm 32,09%, overhead preprocessing median 5,173 ms. Không bật mặc định vì synthetic ceiling chưa đại diện camera. Bằng chứng: `HL-09-06`, `docs/testing/ocr-preprocessing-experiment.md`.
-- [ ] Test service thật trên Web/Android, ảnh xấu/lỗi mạng; lưu service/model version/cấu hình.
-- **DoD:** OCR thật chữ giản thể in, sửa rồi tra/lưu được; metrics và dataset tái lập. Thiếu service thì `BLOCKED`.
+- [x] Test provider/API thật đủ 5 nhóm ảnh, ảnh hỏng/MIME sai, lỗi mạng/retry; chạy lại full gate Flutter Web/Android và backend, lưu artifact/hash/version. Bằng chứng: `HL-09-07`, `docs/testing/phase-09-gate.md`.
+- **DoD: ĐẠT cục bộ.** PaddleOCR thật chữ giản thể in chạy qua backend Python đến Web/Android, sửa rồi tra/lưu được; metrics/dataset/raw predictions tái lập. CER 0 chỉ thuộc synthetic ceiling và không đại diện camera.
 
 ### Phase 10 — AI API thật
 
@@ -248,5 +248,6 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-23 | Phase 09 · HL-09-04 | Tạo deterministic dataset `hanlearn-synthetic-v1` gồm 200 PNG chữ giản thể in, 160 dev/40 test, cân bằng clear/multiline/low-contrast/blur/skew. Khóa Noto Sans SC theo hash, Pillow 12.2.0, manifest/ground truth/hash từng ảnh và validator; hai lần sinh có fingerprint giống nhau, visual QA 5 nhóm pass. Ghi rõ chưa có ảnh camera và không tắt TLS khi Google Fonts clone lỗi CA. | Commit HL-09-04; tiếp tục HL-09-05 pipeline CER/latency/failure. Không push. |
 | 2026-11-23 | Phase 09 · HL-09-05 | Viết runner/evaluator CER có raw predictions, image hash, provider version, S/D/I, normalize `nfc-whitespace-v1`, failure và latency theo split/condition. Chạy thật PaddleOCR trên 200/200 ảnh: raw/normalized CER 0, failure 0%, median 6.476,5 ms, p95 7.623,1 ms; artifact tái lập và unit/lint pass. Báo cáo khóa rõ đây là ceiling effect synthetic, chưa chứng minh ảnh camera. | Commit HL-09-05; tiếp tục HL-09-06 chỉ thử preprocessing trên dev, không tune test. Không push. |
 | 2026-11-23 | Phase 09 · HL-09-06 | Thêm OpenCV `gray-clahe` tái lập và evaluator lọc split; chạy đủ 160 dev, không dùng test. CLAHE giữ CER 0/failure 0%, median inference 3.990,0 ms (-37,64%), p95 5.183,85 ms (-32,09%); overhead median 5,173 ms. Do thiếu ảnh camera và baseline đã ceiling, quyết định không bật mặc định. | Commit HL-09-06; tiếp tục HL-09-07 test tích hợp/gate Phase 09. Không push. |
+| 2026-11-23 | Phase 09 · HL-09-07 | Real FastAPI/PaddleOCR gate đủ 5 condition 5/5 HTTP 200/edit error 0; corrupt 422, unsupported 415. Flutter network error/retry được khóa; format/analyze + 39/39 tests, Web release và Android debug build/install/launch pass. Backend Ruff + 41/41 pytest + pip check pass; metrics/dataset artifact đối chiếu. | Phase 09 đạt DoD; commit issue, fast-forward vào `main` cục bộ rồi mở Phase 10 khi có quyết định provider/key. Không push. |
 
-**Bước tiếp theo:** chạy test tích hợp Web/Android, ảnh xấu/lỗi mạng và đóng gate Phase 09 ở `HL-09-07`; không push.
+**Bước tiếp theo:** commit HL-09-07, fast-forward Phase 09 vào `main` cục bộ; mở Phase 10 và chốt AI API provider/model/quota/key mà không đưa secret vào Git. Không push.
