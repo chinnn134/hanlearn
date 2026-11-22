@@ -116,7 +116,7 @@ Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 
 
 ### Phase 08 — Build/demo core
 
-- [ ] Build Flutter Web/APK, smoke test bản build thật với backend/Firebase core.
+- [ ] Build Flutter Web/APK: Web release đã PASS Chrome profile sạch + backend/Firebase local ở HL-08-01; Android APK còn HL-08-02.
 - [ ] README install/run/test, backend URL cho Web/emulator/thiết bị, demo nhập tay và giới hạn OCR/AI.
 - [ ] Chọn hosting backend phù hợp hoặc demo local, HTTPS/CORS/secrets nếu public; changelog core, chưa tag `v1.0.0-mvp`.
 - **DoD:** bản core Flutter Web, Flutter Android APK và backend Python đều chạy/demo tái lập, giao tiếp đúng, giới hạn rõ; chưa phải nghiệm thu MVP cuối.
@@ -236,5 +236,6 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-22 | Phase 07 · HL-07-03 | Web release bundle chạy live với FastAPI và Firebase Auth/Firestore Emulator: login → tra/lưu 2 từ → Flashcard → Quiz 1/2 → Dashboard → logout/login giữ đúng 2 saved, 2 learned và kết quả Quiz. Bổ sung widget E2E xác định và backend verifier hỏi Auth Emulator loopback, chỉ cho phép `APP_ENV=local`; production verifier không đổi. Dart format/Flutter analyze sạch, 32/32 Flutter tests; Ruff sạch, 30/30 backend tests. `flutter test --platform chrome` bị runner treo ở `loading` nên không tính PASS; bằng chứng live dùng Chromium và được ghi rõ tại `docs/testing/phase-07-web-e2e.md`. | Commit HL-07-03; tiếp tục `HL-07-04` E2E core trên Android Emulator. |
 | 2026-11-22 | Phase 07 · HL-07-04 | Android 15/API 35 APK debug chạy cùng dữ liệu emulator: login → tra/mở từ đã lưu → Flashcard 2/2 → Quiz 1/2 → Dashboard 2 saved/2 learned → logout/login giữ dữ liệu; Scanner ghi đúng OCR chưa cấu hình. Phát hiện và sửa cleartext chỉ cho debug emulator; release/main không nới. Airplane mode hiện lỗi mạng thân thiện, không lộ exception/URL, tắt airplane rồi retry phục hồi. Flutter analyze sạch, 33/33 tests, APK build/cài PASS. Báo cáo: `docs/testing/phase-07-android-e2e.md`. | Commit HL-07-04; tiếp tục `HL-07-05` tổng hợp matrix/report và gate Phase 07. |
 | 2026-11-22 | Phase 07 · HL-07-05 | Chốt `test-plan.md` và `test-report-core.md`: Flutter format/analyze sạch, 33/33 tests, Web release/Android debug build pass; backend Ruff + 30/30 pytest + pip check pass; Rules 7/7; secrets/log/CORS audit pass. Lần đầu Flutter temp hết chỗ ổ C, rerun với TEMP/TMP task trên D pass toàn bộ. Không còn P0 core; Chrome platform runner là tooling limitation và Phase 08 phải smoke Chrome sạch. OCR/AI thật `NOT VERIFIED`. | Commit HL-07-05, fast-forward `phase/07` vào `main` cục bộ, rồi mở `phase/08`; không push. |
+| 2026-11-22 | Phase 08 · HL-08-01 | Đã fast-forward Phase 07 vào `main` và mở `phase/08`. Web release build chạy trên Chrome 157 profile sạch ở 1440×1000; Login render đúng, có emulator warning. Index/main JS trả 200, FastAPI health `ok`, CORS chỉ cho origin 3002; full authenticated core kế thừa E2E HL-07-03 cùng config. Bằng chứng: `docs/testing/phase-08-web-smoke.md`. | Commit HL-08-01; tiếp tục HL-08-02 build/cài/smoke Android APK core; không push. |
 
-**Bước tiếp theo:** commit `HL-07-05`, fast-forward Phase 07 vào `main`, sau đó mở `phase/08`; không push.
+**Bước tiếp theo:** commit `HL-08-01`, sau đó làm `HL-08-02` trên `phase/08`; không push.

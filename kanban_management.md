@@ -13,7 +13,7 @@
 - Ước lượng là **ngày công tham khảo cho solo developer**, có thể sửa theo thực tế. Nếu một hàng vượt 2 ngày, tách issue con trước khi bắt đầu, giữ liên kết với mã gốc.
 - Trợ lý tự tạo branch cục bộ `phase/xx` khi mở phase và tự tạo commit sau mỗi issue hoàn thành; người dùng không cần thao tác Git hộ. Mỗi hàng `HL-xx-yy` tương ứng **đúng một commit mới** trên branch cùng phase; subject chứa `[HL-xx-yy]`. Gộp code, test và tài liệu của issue vào commit đó. Chỉ sau khi cả phase đạt DoD mới fast-forward `main` cục bộ; không push.
 
-**Tiến độ cục bộ:** Phase 00–06 đã tích hợp `main` cục bộ. Trên `phase/07`, `HL-07-01` DONE (`ee332ac`), `HL-07-02` DONE (`ae55c76`), `HL-07-03` DONE (`897469a`), `HL-07-04` DONE (`ec8ece4`), `HL-07-05` đã PASS gate và chờ commit/fast-forward. Chưa tạo GitHub Issues online, chưa push.
+**Tiến độ cục bộ:** Phase 00–07 đã tích hợp `main` cục bộ. Trên `phase/08`, `HL-08-01` đã PASS Web release smoke và chờ commit; `HL-08-02`–`HL-08-04` chờ dependency. Chưa tạo GitHub Issues online, chưa push.
 
 Quy trình Git mẫu: từ `main` đã có phase trước, tạo `git switch -c phase/00`; hoàn thành HL-00-01 rồi commit `docs(requirements): write PRD [HL-00-01]`. Sau khi tất cả issue Phase 00 và DoD đạt, chuyển về `main`, chạy `git merge --ff-only phase/00`, rồi mới tạo `phase/01`. Lặp lại đến Phase 11. Nếu fast-forward không thực hiện được, kiểm tra và xử lý lịch sử branch trước; không ép merge hoặc push.
 
@@ -153,7 +153,7 @@ Milestone `Phase-08`; label chung `phase-08`, `release`. **DoD:** Flutter Web, A
 
 | ID | Tiêu đề issue | Phụ thuộc | Ước lượng | Tiêu chí xong / bằng chứng |
 |---|---|---|---:|---|
-| HL-08-01 | Build và smoke test Flutter Web core | HL-07-05 | 1.5 | Web release build chạy thật với backend/Firebase core; ghi URL/config và kết quả. |
+| HL-08-01 · PASS, chờ commit | Build và smoke test Flutter Web core | HL-07-05 | 1.5 | Web release Chrome profile sạch chạy với backend/Firebase core local; URL/config/status/CORS ghi trong evidence. |
 | HL-08-02 | Build và smoke test Flutter Android APK core | HL-07-05 | 1.5 | APK cài/chạy được trên thiết bị/emulator, kết nối backend đúng; ghi kết quả. |
 | HL-08-03 | Chuẩn bị backend Python và hướng dẫn demo core | HL-08-01, HL-08-02 | 1.5 | Backend runnable/hosting hoặc local, README URL Web/emulator/thiết bị, HTTPS/CORS/secrets nếu public. |
 | HL-08-04 | Chốt changelog và giới hạn bản core | HL-08-03 | 1 | Bản core có hướng dẫn nhập tay; OCR/AI chưa tích hợp được ghi rõ; không tag `v1.0.0-mvp`. |
