@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import csv
+import hashlib
 import json
 import platform
 import sys
@@ -20,6 +21,28 @@ if str(REPO_ROOT) not in sys.path:
 from backend.app.core.config import Settings
 from backend.app.services.ocr import OcrImage, OcrProviderError
 from backend.app.services.paddleocr import PaddleOcrProvider
+
+PREPROCESSING_VERSION = "opencv-gray-clahe-v1"
+
+
+def preprocess_image(content: bytes, strategy: str) -> bytes:
+    if strategy == "none":
+        return content
+    if strategy != "gray-clahe":
+        raise ValueError(f"Unknown preprocessing strategy: {strategy}")
+
+    import cv2
+    import numpy as np
+
+    image = cv2.imdecode(np.frombuffer(content, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if image is None:
+        raise ValueError("OpenCV could not decode the source image")
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    enhanced = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
+    encoded, output = cv2.imencode(".png", enhanced)
+    if not encoded:
+        raise ValueError("OpenCV could not encode the preprocessed image")
+    return output.tobytes()
 
 
 def _load_rows(manifest_path: Path, truth_path: Path) -> list[dict[str, str]]:
@@ -87,6 +110,10 @@ async def run(args: argparse.Namespace) -> None:
         "conditions": args.conditions,
         "cpu_threads": args.cpu_threads,
         "timeout_seconds": args.timeout,
+        "preprocessing": args.preprocess,
+        "preprocessing_version": (
+            PREPROCESSING_VERSION if args.preprocess == "gray-clahe" else "none"
+        ),
     }
     args.metadata.write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -95,6 +122,8 @@ async def run(args: argparse.Namespace) -> None:
     with args.output.open("a", encoding="utf-8", newline="\n") as handle:
         for offset, row in enumerate(pending, start=1):
             image_path = dataset_root / row["path_or_private_ref"]
+            source_content = image_path.read_bytes()
+            inference_content = preprocess_image(source_content, args.preprocess)
             started_at = datetime.now(UTC).isoformat()
             started = time.perf_counter()
             record: dict[str, Any] = {
@@ -102,12 +131,14 @@ async def run(args: argparse.Namespace) -> None:
                 "split": row["split"],
                 "condition": row["condition"],
                 "image_sha256": row["sha256"],
+                "inference_image_sha256": hashlib.sha256(inference_content).hexdigest(),
+                "preprocessing": args.preprocess,
                 "started_at": started_at,
             }
             try:
                 result = await provider.recognize(
                     OcrImage(
-                        content=image_path.read_bytes(),
+                        content=inference_content,
                         media_type="image/png",
                         width=int(row["width"]),
                         height=int(row["height"]),
@@ -162,6 +193,7 @@ def main() -> None:
     parser.add_argument("--limit", type=int)
     parser.add_argument("--cpu-threads", type=int, default=6)
     parser.add_argument("--timeout", type=int, default=120)
+    parser.add_argument("--preprocess", choices=("none", "gray-clahe"), default="none")
     parser.add_argument("--resume", action="store_true")
     asyncio.run(run(parser.parse_args()))
 

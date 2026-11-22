@@ -1,0 +1,81 @@
+{
+  "normalization_version": "nfc-whitespace-v1",
+  "evaluated_split": "dev",
+  "prediction_file": "ai/evaluation/runs/preprocess-gray-clahe-v1/raw_predictions.jsonl",
+  "prediction_sha256": "8261fccee619ce9c689bdb4b40a07fe3980698ea97403d8206f197d5d22fb1de",
+  "provider_versions": [
+    "paddleocr-3.7.0|paddlepaddle-3.3.1|PP-OCRv6_medium_det|PP-OCRv6_medium_rec|cpu|det-max-960|mkldnn-off"
+  ],
+  "groups": {
+    "all": {
+      "expected_count": 160,
+      "success_count": 160,
+      "failure_count": 0,
+      "failure_rate": 0.0,
+      "raw_micro_cer": 0.0,
+      "normalized_micro_cer": 0.0,
+      "latency_median_ms": 3990.0,
+      "latency_p95_ms": 5183.85
+    },
+    "condition:blur": {
+      "expected_count": 32,
+      "success_count": 32,
+      "failure_count": 0,
+      "failure_rate": 0.0,
+      "raw_micro_cer": 0.0,
+      "normalized_micro_cer": 0.0,
+      "latency_median_ms": 3986.0,
+      "latency_p95_ms": 4310.55
+    },
+    "condition:clear": {
+      "expected_count": 32,
+      "success_count": 32,
+      "failure_count": 0,
+      "failure_rate": 0.0,
+      "raw_micro_cer": 0.0,
+      "normalized_micro_cer": 0.0,
+      "latency_median_ms": 3538.0,
+      "latency_p95_ms": 3988.45
+    },
+    "condition:low_contrast": {
+      "expected_count": 32,
+      "success_count": 32,
+      "failure_count": 0,
+      "failure_rate": 0.0,
+      "raw_micro_cer": 0.0,
+      "normalized_micro_cer": 0.0,
+      "latency_median_ms": 3966.0,
+      "latency_p95_ms": 4555.55
+    },
+    "condition:multiline": {
+      "expected_count": 32,
+      "success_count": 32,
+      "failure_count": 0,
+      "failure_rate": 0.0,
+      "raw_micro_cer": 0.0,
+      "normalized_micro_cer": 0.0,
+      "latency_median_ms": 4605.0,
+      "latency_p95_ms": 7104.95
+    },
+    "condition:skew": {
+      "expected_count": 32,
+      "success_count": 32,
+      "failure_count": 0,
+      "failure_rate": 0.0,
+      "raw_micro_cer": 0.0,
+      "normalized_micro_cer": 0.0,
+      "latency_median_ms": 3989.0,
+      "latency_p95_ms": 4301.6
+    },
+    "split:dev": {
+      "expected_count": 160,
+      "success_count": 160,
+      "failure_count": 0,
+      "failure_rate": 0.0,
+      "raw_micro_cer": 0.0,
+      "normalized_micro_cer": 0.0,
+      "latency_median_ms": 3990.0,
+      "latency_p95_ms": 5183.85
+    }
+  }
+}

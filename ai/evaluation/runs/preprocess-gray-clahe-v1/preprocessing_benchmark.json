@@ -1,0 +1,10 @@
+{
+  "preprocessing_version": "opencv-gray-clahe-v1",
+  "split": "dev",
+  "image_count": 160,
+  "repetitions": 5,
+  "sample_count": 800,
+  "latency_median_ms": 5.173,
+  "latency_p95_ms": 6.029,
+  "latency_max_ms": 7.761
+}
