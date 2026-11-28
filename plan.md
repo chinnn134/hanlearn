@@ -1,6 +1,6 @@
 # HanLearn AI — kế hoạch thực thi
 
-> Phiên bản 3.1, cập nhật 2026-11-28 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–09 đã đạt DoD cục bộ; Phase 10 đang triển khai; không push.
+> Phiên bản 3.3, cập nhật 2026-11-28 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–09 đã đạt DoD cục bộ; Phase 10 đang triển khai; không push.
 
 ## 1. Mục tiêu và thay đổi thứ tự
 
@@ -135,7 +135,7 @@ Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 
 ### Phase 10 — AI API thật
 
 - [x] Chọn Gemini Developer API OpenAI-compatible, model `gemini-3.8-flash`; khóa endpoint chính thức, giá ngày 2026-11-28, quota app 2/phút và 20/ngày/UID. Key đã chuyển khỏi `.env.example` sang `.env` bị ignore và Settings dùng `SecretStr`. `GET /models` thật pass; chat smoke timeout nên inference chưa được nhận đạt. Bằng chứng: `HL-10-01`, `docs/architecture/gemini-service-decision.md`.
-- [ ] Hiện thực `AiExplainProvider`/API explain; prompt tiếng Việt, ví dụ Trung/Pinyin/dịch, bộ thủ chỉ khi có căn cứ.
+- [x] `GeminiAiProvider` và API dùng structured schema, prompt tiếng Việt, system trust store, timeout/error an toàn. Sau khi người dùng đổi model sang `gemini-3.5-flash-lite`, provider smoke thật và route FastAPI đều trả structured output hợp lệ; 49 tests pass. Bằng chứng: `HL-10-02`, `docs/testing/gemini-provider-smoke.md`.
 - [ ] Structured JSON/Pydantic, validation theo từ điển khi khả thi, giới hạn độ dài, timeout/retry/rate limit/quota và log an toàn.
 - [ ] UI gắn nhãn AI, fallback về từ điển khi lỗi; không ghi đè dữ liệu xác minh.
 - [ ] Đánh giá thủ công 30–50 mẫu theo rubric nghĩa/Pinyin/ngữ cảnh/tự nhiên, ghi lỗi và giới hạn.
@@ -250,5 +250,6 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-23 | Phase 09 · HL-09-06 | Thêm OpenCV `gray-clahe` tái lập và evaluator lọc split; chạy đủ 160 dev, không dùng test. CLAHE giữ CER 0/failure 0%, median inference 3.990,0 ms (-37,64%), p95 5.183,85 ms (-32,09%); overhead median 5,173 ms. Do thiếu ảnh camera và baseline đã ceiling, quyết định không bật mặc định. | Commit HL-09-06; tiếp tục HL-09-07 test tích hợp/gate Phase 09. Không push. |
 | 2026-11-23 | Phase 09 · HL-09-07 | Real FastAPI/PaddleOCR gate đủ 5 condition 5/5 HTTP 200/edit error 0; corrupt 422, unsupported 415. Flutter network error/retry được khóa; format/analyze + 39/39 tests, Web release và Android debug build/install/launch pass. Backend Ruff + 41/41 pytest + pip check pass; metrics/dataset artifact đối chiếu. | Phase 09 đạt DoD; commit issue, fast-forward vào `main` cục bộ rồi mở Phase 10 khi có quyết định provider/key. Không push. |
 | 2026-11-28 | Phase 10 · HL-10-01 | Xác nhận key Gemini thật qua `GET /models` (65 model), khóa endpoint OpenAI-compatible và `gemini-3.8-flash`; chuyển secret đặt nhầm khỏi `.env.example` sang `.env` ignored. Settings thêm cổng `AI_PROVIDER=gemini-openai`, `SecretStr`, allowlist HTTPS host/path/model; ghi giá/quota nguồn chính thức. Hai chat smoke tối thiểu timeout 90 giây nên chưa nhận inference pass. | Commit HL-10-01; tiếp tục HL-10-02 provider thật với structured output, reasoning low và timeout có kiểm soát. Không push. |
+| 2026-11-28 | Phase 10 · HL-10-02 | Hiện thực provider OpenAI-compatible với structured JSON/Pydantic, dữ liệu corpus chuẩn, không gửi UID, model version và error mapping; dùng system trust store thay vì tắt TLS. `gemini-3.8-flash` từng timeout/503; người dùng đổi sang `gemini-3.5-flash-lite`. Model-list, provider inference và route FastAPI thật đều pass; 49 tests pass và key không lộ. | Đóng blocker, commit đúng một issue; tiếp tục HL-10-03. Không push. |
 
-**Bước tiếp theo:** hiện thực và test `GeminiAiProvider` gọi API thật ở `HL-10-02`; không đưa key/prompt nhạy cảm vào log và không push.
+**Bước tiếp theo:** thực hiện HL-10-03 về validation, timeout, rate limit và fallback; giữ model `gemini-3.5-flash-lite`, không push.

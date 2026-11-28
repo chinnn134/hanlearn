@@ -1,10 +1,10 @@
 # Cấu hình adapter OCR và AI
 
-Ngày cập nhật: 2026-11-28 · Issues `HL-06-06`, `HL-09-02`, `HL-10-01`
+Ngày cập nhật: 2026-11-28 · Issues `HL-06-06`, `HL-09-02`, `HL-10-01`, `HL-10-02`
 
 ## Trạng thái hiện tại
 
-Phase 09 đã nối PaddleOCR nội bộ thật cho `POST /api/v1/ocr/recognize`. Phase 10 đã chọn Gemini OpenAI-compatible nhưng `GeminiAiProvider` chưa được hiện thực; `POST /api/v1/ai/explain` vẫn trả 503 cho đến HL-10-02. Cả hai route đều yêu cầu Firebase ID token.
+Phase 09 đã nối PaddleOCR nội bộ thật cho `POST /api/v1/ocr/recognize`. Phase 10 đã hiện thực `GeminiAiProvider` OpenAI-compatible; provider chỉ hoạt động khi cấu hình hợp lệ và inference thật vượt smoke gate. Cả hai route đều yêu cầu Firebase ID token.
 
 `GET /health` chỉ là liveness của FastAPI (`{"status":"ok"}`), không phải readiness của OCR/AI. Không dùng endpoint này để tuyên bố provider đã sẵn sàng.
 
@@ -28,11 +28,11 @@ Sao chép `.env.example` thành `.env` cục bộ hoặc dùng secret store củ
 | `OCR_SERVICE_API_KEY` | Credential OCR ngoài tương lai | Chưa sử dụng; không đưa vào Flutter |
 | `MAX_IMAGE_BYTES` | 8 MiB | Đang được API OCR thực thi |
 | `MAX_IMAGE_PIXELS` | 20 triệu pixel | Đang được API OCR thực thi |
-| `AI_PROVIDER` | `disabled`; đặt `gemini-openai` để bật sau HL-10-02 | Cổng explicit, không tự bật chỉ vì có key |
+| `AI_PROVIDER` | `disabled`; đặt `gemini-openai` để bật | Cổng explicit, không tự bật chỉ vì có key |
 | `AI_API_BASE_URL` | Endpoint Gemini OpenAI-compatible chính thức | Bắt buộc HTTPS host/path allowlist khi bật |
 | `AI_API_KEY` | API key server-side kiểu `SecretStr` | Chỉ `.env` ignored/secret store; không đưa vào Flutter/log |
-| `AI_MODEL` | `gemini-3.8-flash` | Model Phase 10 đã khóa |
-| `AI_TIMEOUT_SECONDS` | 1–120 giây, mặc định 30 | Contract config; Phase 10 áp vào provider thật |
+| `AI_MODEL` | `gemini-3.5-flash-lite` | Model Phase 10 được người dùng đổi để gỡ blocker latency/503 |
+| `AI_TIMEOUT_SECONDS` | 1–120 giây, mặc định 30 | Provider map timeout thành lỗi an toàn |
 | `AI_REQUESTS_PER_MINUTE` | Mặc định 2/UID | Đang áp bằng limiter in-memory một process |
 | `AI_REQUESTS_PER_DAY` | Mặc định 20/UID | Đang áp bằng limiter in-memory một process |
 

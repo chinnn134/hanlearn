@@ -6,7 +6,7 @@ Ngày khóa: 2026-11-28. Issue: `HL-10-01`.
 
 - Provider: Google Gemini Developer API qua contract OpenAI-compatible.
 - Base URL duy nhất được phép: `https://generativelanguage.googleapis.com/v1beta/openai`.
-- Model cố định: `gemini-3.8-flash`.
+- Model hiện hành: `gemini-3.5-flash-lite` (được người dùng đổi ngày 2026-11-28 để gỡ blocker HL-10-02).
 - Backend Python là nơi duy nhất đọc `AI_API_KEY`; Flutter chỉ gọi HanLearn API bằng Firebase ID token.
 - Provider chỉ bật khi `AI_PROVIDER=gemini-openai`. Mặc định `disabled` tiếp tục trả `503 SERVICE_NOT_CONFIGURED`.
 - Request giải thích sẽ dùng structured output và `reasoning_effort=low`; không bật Search grounding hoặc tool trả phí.
@@ -18,6 +18,10 @@ Google công bố endpoint OpenAI-compatible, Bearer authentication, chat comple
 Ngày 2026-11-28, Standard paid tier của Gemini 3.8 Flash công bố giá đến hết 2026 là USD 0,75/1M input token và USD 3,75/1M output token, gồm thinking token; Free tier được ghi là miễn phí nhưng dữ liệu có thể được dùng để cải thiện sản phẩm. Giá đổi từ 2027, nên phải kiểm lại trước release/ước tính chi phí.
 
 HanLearn giữ quota bảo vệ riêng ở backend: 2 request/phút và 20 request/ngày cho mỗi UID đã xác minh. Đây không thay thế quota project của Google. Limiter in-memory chỉ phù hợp demo một process; phải dùng store atomic dùng chung trước multi-instance.
+
+## Phụ lục thay đổi model HL-10-02
+
+Quyết định HL-10-01 ban đầu khóa `gemini-3.8-flash`, nhưng smoke thật liên tục timeout/503. Ngày 2026-11-28, người dùng chủ động đổi `.env` sang `gemini-3.5-flash-lite` và yêu cầu tiếp tục. Allowlist, secret boundary, quota ứng dụng, structured output và tiêu chí nghiệm thu thật giữ nguyên; giá phải được đối chiếu lại trước release thay vì tái sử dụng con số của model cũ.
 
 ## Secret và kiểm chứng ngày khóa
 

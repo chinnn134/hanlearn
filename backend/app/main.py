@@ -4,7 +4,8 @@ from pydantic import BaseModel
 
 from backend.app.api.v1.router import api_router
 from backend.app.core.config import Settings
-from backend.app.services.ai import InMemoryAiRateLimiter, UnconfiguredAiProvider
+from backend.app.services.ai import InMemoryAiRateLimiter
+from backend.app.services.gemini import create_ai_provider
 from backend.app.services.paddleocr import create_ocr_provider
 
 
@@ -17,7 +18,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application = FastAPI(title="HanLearn API", version="0.1.0")
     application.state.settings = config
     application.state.ocr_provider = create_ocr_provider(config)
-    application.state.ai_provider = UnconfiguredAiProvider()
+    application.state.ai_provider = create_ai_provider(config)
     application.state.ai_rate_limiter = InMemoryAiRateLimiter(
         per_minute=config.ai_requests_per_minute,
         per_day=config.ai_requests_per_day,
