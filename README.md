@@ -1,6 +1,6 @@
 # HanLearn AI
 
-HanLearn dùng **một codebase Flutter** cho Web và Android, cùng backend **Python/FastAPI**. Bản core đến Phase 08 đã có Auth/Firestore, từ điển, học tập và Dashboard. Phase 09 đã tích hợp PaddleOCR thật với dataset/CER/latency và gate Web/Android. Phase 10 dùng Gemini OpenAI-compatible/`gemini-3.5-flash-lite`, giữ secret ở backend và đã nối AI card/fallback trên Web/Android; rubric đánh giá AI vẫn chưa hoàn tất nên đây chưa phải MVP hoàn chỉnh.
+HanLearn dùng **một codebase Flutter** cho Web và Android, cùng backend **Python/FastAPI**. Bản core đến Phase 08 đã có Auth/Firestore, từ điển, học tập và Dashboard. Phase 09 đã tích hợp PaddleOCR thật với dataset/CER/latency và gate Web/Android. Phase 10 dùng Gemini OpenAI-compatible/`gemini-3.5-flash-lite`, giữ secret ở backend, đã nối AI card/fallback trên Web/Android và hoàn tất rubric 30 mẫu (27 đạt, 3 lỗi được công bố). Dự án vẫn chưa là MVP hoàn chỉnh trước gate Phase 11.
 
 Phiên bản core hiện tại là **`0.8.0-core`**; Flutter package/APK dùng `0.8.0+8`. Chưa tạo tag phát hành và tuyệt đối chưa dùng tag `v1.0.0-mvp`. Xem [CHANGELOG](CHANGELOG.md) và [ghi chú bàn giao core](docs/release/core-release-notes.md) để biết phạm vi, artifact và giới hạn đã kiểm chứng.
 
