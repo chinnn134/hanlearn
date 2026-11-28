@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/widgets/confirm_action.dart';
+import 'ai_explanation_repository.dart';
 import 'dictionary_repository.dart';
 import 'saved_word_repository.dart';
 import '../auth/auth_session.dart';
@@ -23,6 +24,9 @@ class _DictionaryPageState extends ConsumerState<DictionaryPage> {
   bool _loading = false;
   bool _saved = false;
   bool _saving = false;
+  AiExplanation? _aiExplanation;
+  Object? _aiError;
+  bool _aiLoading = false;
 
   String get _errorMessage => switch (_error) {
     DictionaryApiException(:final message) => message,
@@ -51,6 +55,8 @@ class _DictionaryPageState extends ConsumerState<DictionaryPage> {
       _loading = true;
       _error = null;
       _detail = null;
+      _aiExplanation = null;
+      _aiError = null;
     });
     try {
       final items = await ref.read(dictionaryRepositoryProvider).search(query);
@@ -120,6 +126,27 @@ class _DictionaryPageState extends ConsumerState<DictionaryPage> {
     }
   }
 
+  Future<void> _explainWithAi() async {
+    final detail = _detail;
+    if (detail == null || _aiLoading) return;
+    setState(() {
+      _aiLoading = true;
+      _aiError = null;
+    });
+    try {
+      final explanation = await ref
+          .read(aiExplanationRepositoryProvider)
+          .explain(detail.item.vocabId);
+      if (mounted && _detail?.item.vocabId == explanation.vocabId) {
+        setState(() => _aiExplanation = explanation);
+      }
+    } catch (error) {
+      if (mounted) setState(() => _aiError = error);
+    } finally {
+      if (mounted) setState(() => _aiLoading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Tra từ')),
@@ -167,11 +194,22 @@ class _DictionaryPageState extends ConsumerState<DictionaryPage> {
                 child: Text('Không tìm thấy mục từ trong corpus hiện tại.'),
               ),
             if (_detail case final detail?)
-              _DetailCard(
-                detail: detail,
-                saved: _saved,
-                saving: _saving,
-                onToggleSaved: _toggleSaved,
+              Column(
+                children: [
+                  _DetailCard(
+                    detail: detail,
+                    saved: _saved,
+                    saving: _saving,
+                    onToggleSaved: _toggleSaved,
+                  ),
+                  const SizedBox(height: 12),
+                  _AiExplanationCard(
+                    explanation: _aiExplanation,
+                    error: _aiError,
+                    loading: _aiLoading,
+                    onExplain: _explainWithAi,
+                  ),
+                ],
               ),
             if (_detail == null)
               for (final item in _items ?? const <DictionaryItem>[])
@@ -185,6 +223,92 @@ class _DictionaryPageState extends ConsumerState<DictionaryPage> {
                 ),
           ],
         ),
+      ),
+    ),
+  );
+}
+
+class _AiExplanationCard extends StatelessWidget {
+  const _AiExplanationCard({
+    required this.explanation,
+    required this.error,
+    required this.loading,
+    required this.onExplain,
+  });
+
+  final AiExplanation? explanation;
+  final Object? error;
+  final bool loading;
+  final VoidCallback onExplain;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    color: Theme.of(context).colorScheme.secondaryContainer,
+    child: Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.auto_awesome),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'AI giải thích',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Chip(label: Text('Nội dung do AI tạo')),
+          const SizedBox(height: 8),
+          const Text(
+            'Nội dung tham khảo, không thay thế nghĩa và Pinyin đã xác minh.',
+          ),
+          if (loading) ...[
+            const SizedBox(height: 12),
+            const LinearProgressIndicator(),
+            const SizedBox(height: 8),
+            const Text('Đang tạo giải thích…'),
+          ] else if (explanation case final value?) ...[
+            const Divider(),
+            Text(value.explanationVi),
+            for (final example in value.examples) ...[
+              const SizedBox(height: 10),
+              Text(example.zh, style: Theme.of(context).textTheme.titleSmall),
+              Text(example.pinyin),
+              Text(example.vi),
+            ],
+            if (value.radicalNoteVi case final note?) ...[
+              const SizedBox(height: 10),
+              Text('Ghi chú bộ thủ: $note'),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              'Model: ${value.providerVersion ?? 'không xác định'}',
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+          ] else ...[
+            if (error != null) ...[
+              const Divider(),
+              Text(
+                error is AiApiException
+                    ? (error! as AiApiException).message
+                    : 'AI tạm thời không khả dụng. Hãy thử lại sau.',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              const Text('Thông tin từ điển phía trên vẫn được giữ nguyên.'),
+            ],
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: onExplain,
+              icon: const Icon(Icons.auto_awesome),
+              label: Text(error == null ? 'Tạo giải thích AI' : 'Thử lại AI'),
+            ),
+          ],
+        ],
       ),
     ),
   );

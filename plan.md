@@ -1,6 +1,6 @@
 # HanLearn AI — kế hoạch thực thi
 
-> Phiên bản 3.4, cập nhật 2026-11-28 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–09 đã đạt DoD cục bộ; Phase 10 đang triển khai; không push.
+> Phiên bản 3.5, cập nhật 2026-11-28 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–09 đã đạt DoD cục bộ; Phase 10 đang triển khai; không push.
 
 ## 1. Mục tiêu và thay đổi thứ tự
 
@@ -137,7 +137,7 @@ Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 
 - [x] Chọn Gemini Developer API OpenAI-compatible, model `gemini-3.8-flash`; khóa endpoint chính thức, giá ngày 2026-11-28, quota app 2/phút và 20/ngày/UID. Key đã chuyển khỏi `.env.example` sang `.env` bị ignore và Settings dùng `SecretStr`. `GET /models` thật pass; chat smoke timeout nên inference chưa được nhận đạt. Bằng chứng: `HL-10-01`, `docs/architecture/gemini-service-decision.md`.
 - [x] `GeminiAiProvider` và API dùng structured schema, prompt tiếng Việt, system trust store, timeout/error an toàn. Sau khi người dùng đổi model sang `gemini-3.5-flash-lite`, provider smoke thật và route FastAPI đều trả structured output hợp lệ; 49 tests pass. Bằng chứng: `HL-10-02`, `docs/testing/gemini-provider-smoke.md`.
 - [x] Structured JSON/Pydantic, corpus canonical server-side, giới hạn độ dài, timeout, một retry có giới hạn cho network/5xx, rate limit/quota theo UID với `Retry-After` và log metadata an toàn. Bằng chứng: `HL-10-03`, `docs/testing/ai-reliability-gate.md`.
-- [ ] UI gắn nhãn AI, fallback về từ điển khi lỗi; không ghi đè dữ liệu xác minh.
+- [x] AI Explanation card trên Flutter Web/Android gắn nhãn AI, chỉ gọi theo thao tác người dùng, hiển thị provider version và fallback giữ nguyên từ điển khi lỗi/quota/schema; Web release và Android APK install/launch pass. Bằng chứng: `HL-10-04`, `docs/testing/phase-10-ai-ui-gate.md`.
 - [ ] Đánh giá thủ công 30–50 mẫu theo rubric nghĩa/Pinyin/ngữ cảnh/tự nhiên, ghi lỗi và giới hạn.
 - **DoD:** gọi API thật qua backend, key không lộ, quota/fallback hoạt động, kết quả schema hợp lệ và rubric được lưu. Thiếu key thì `BLOCKED`.
 
@@ -252,5 +252,6 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-28 | Phase 10 · HL-10-01 | Xác nhận key Gemini thật qua `GET /models` (65 model), khóa endpoint OpenAI-compatible và `gemini-3.8-flash`; chuyển secret đặt nhầm khỏi `.env.example` sang `.env` ignored. Settings thêm cổng `AI_PROVIDER=gemini-openai`, `SecretStr`, allowlist HTTPS host/path/model; ghi giá/quota nguồn chính thức. Hai chat smoke tối thiểu timeout 90 giây nên chưa nhận inference pass. | Commit HL-10-01; tiếp tục HL-10-02 provider thật với structured output, reasoning low và timeout có kiểm soát. Không push. |
 | 2026-11-28 | Phase 10 · HL-10-02 | Hiện thực provider OpenAI-compatible với structured JSON/Pydantic, dữ liệu corpus chuẩn, không gửi UID, model version và error mapping; dùng system trust store thay vì tắt TLS. `gemini-3.8-flash` từng timeout/503; người dùng đổi sang `gemini-3.5-flash-lite`. Model-list, provider inference và route FastAPI thật đều pass; 49 tests pass và key không lộ. | Đóng blocker, commit đúng một issue; tiếp tục HL-10-03. Không push. |
 | 2026-11-28 | Phase 10 · HL-10-03 | Khóa retry tối đa 2 attempts cho network/5xx, không retry timeout/429; thêm quota rolling 24 giờ theo UID, `Retry-After`, test log không chứa key/UID/context và smoke thật 1439 ms/2 ví dụ. Limiter vẫn chỉ dành cho một process. | Commit issue; tiếp tục HL-10-04 UI/fallback Web và Android. Không push. |
+| 2026-11-28 | Phase 10 · HL-10-04 | Thêm Flutter AI repository + card có nhãn, provider version, refresh 401 và fallback cho network/timeout/quota/schema. Sửa overflow màn hẹp do test phát hiện. Analyze + 44/44 tests, Web release build, Android APK build/cài/launch API 35 pass; artifact hash đã ghi. | Commit issue; tiếp tục HL-10-05 rubric 30–50 mẫu. Không push. |
 
-**Bước tiếp theo:** thực hiện HL-10-04 AI Explanation card/fallback trên Flutter Web và Android; không push.
+**Bước tiếp theo:** thực hiện HL-10-05 đánh giá thủ công 30–50 mẫu AI theo rubric; không push.
