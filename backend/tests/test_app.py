@@ -121,3 +121,4 @@ def test_gemini_configuration_uses_secret_and_official_endpoint() -> None:
     assert settings.ai_api_key.get_secret_value() == "private-test-key"
     assert "private-test-key" not in repr(settings)
     assert settings.ai_timeout_seconds == 30
+    assert settings.ai_retry_attempts == 2

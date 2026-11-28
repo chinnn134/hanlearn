@@ -77,8 +77,21 @@ def dictionary(request: Request) -> DictionaryRepository:
     return DictionaryRepository(request.app.state.settings.dictionary_db_path)
 
 
-def _error(status_code: int, code: str, message: str) -> HTTPException:
-    return HTTPException(status_code, detail={"code": code, "message": message})
+def _error(
+    status_code: int,
+    code: str,
+    message: str,
+    *,
+    retry_after_seconds: int | None = None,
+) -> HTTPException:
+    headers = (
+        {"Retry-After": str(retry_after_seconds)}
+        if retry_after_seconds is not None
+        else None
+    )
+    return HTTPException(
+        status_code, detail={"code": code, "message": message}, headers=headers
+    )
 
 
 def _response(vocab_id: str, result: AiExplainResult) -> AiExplainResponse:
@@ -109,9 +122,19 @@ async def explain_vocabulary(
     try:
         limiter.consume(user.uid)
     except AiRateLimited as error:
-        raise _error(429, "RATE_LIMITED", "Đã vượt giới hạn AI mỗi phút.") from error
+        raise _error(
+            429,
+            "RATE_LIMITED",
+            "Đã vượt giới hạn AI mỗi phút.",
+            retry_after_seconds=error.retry_after_seconds,
+        ) from error
     except AiQuotaExceeded as error:
-        raise _error(429, "QUOTA_EXCEEDED", "Đã hết quota AI trong ngày.") from error
+        raise _error(
+            429,
+            "QUOTA_EXCEEDED",
+            "Đã hết quota AI trong ngày.",
+            retry_after_seconds=error.retry_after_seconds,
+        ) from error
     request = AiExplainInput(
         uid=user.uid,
         vocab_id=item.vocab_id,

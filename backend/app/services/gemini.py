@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
+import time
 from collections.abc import Callable
 from typing import Any
 
@@ -21,6 +23,9 @@ from backend.app.services.ai import (
 )
 
 HttpPost = Callable[..., requests.Response]
+Sleep = Callable[[float], None]
+logger = logging.getLogger(__name__)
+_RETRIABLE_STATUS_CODES = frozenset({500, 502, 503, 504})
 
 
 class _GeneratedExample(BaseModel):
@@ -44,7 +49,12 @@ class _GeneratedExplanation(BaseModel):
 class GeminiAiProvider:
     configured = True
 
-    def __init__(self, settings: Settings, post: HttpPost = requests.post) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        post: HttpPost = requests.post,
+        sleep: Sleep = time.sleep,
+    ) -> None:
         if (
             settings.ai_provider != "gemini-openai"
             or settings.ai_api_key is None
@@ -57,7 +67,9 @@ class GeminiAiProvider:
         self._api_key = settings.ai_api_key.get_secret_value()
         self._model = settings.ai_model
         self._timeout_seconds = settings.ai_timeout_seconds
+        self._retry_attempts = settings.ai_retry_attempts
         self._post = post
+        self._sleep = sleep
 
     async def explain(self, item: AiExplainInput) -> AiExplainResult:
         try:
@@ -103,21 +115,53 @@ class GeminiAiProvider:
                 },
             },
         }
-        try:
-            response = self._post(
-                self._url,
-                headers={
-                    "Authorization": f"Bearer {self._api_key}",
-                    "Content-Type": "application/json",
-                },
-                json=body,
-                timeout=self._timeout_seconds,
-            )
-        except requests.Timeout as error:
-            raise AiServiceTimeout("Gemini request timed out") from error
-        except requests.RequestException as error:
-            raise AiServiceUnavailable("Gemini request failed") from error
+        started = time.perf_counter()
+        response: requests.Response | None = None
+        attempts = 0
+        for attempt in range(1, self._retry_attempts + 1):
+            attempts = attempt
+            try:
+                response = self._post(
+                    self._url,
+                    headers={
+                        "Authorization": f"Bearer {self._api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json=body,
+                    timeout=self._timeout_seconds,
+                )
+            except requests.Timeout as error:
+                logger.warning(
+                    "Gemini request timed out model=%s attempt=%d", self._model, attempt
+                )
+                raise AiServiceTimeout("Gemini request timed out") from error
+            except requests.RequestException as error:
+                if attempt >= self._retry_attempts:
+                    raise AiServiceUnavailable("Gemini request failed") from error
+                logger.warning(
+                    "Retrying Gemini network failure model=%s attempt=%d",
+                    self._model,
+                    attempt,
+                )
+                self._sleep(0.2)
+                continue
 
+            if (
+                response.status_code in _RETRIABLE_STATUS_CODES
+                and attempt < self._retry_attempts
+            ):
+                logger.warning(
+                    "Retrying Gemini response model=%s status=%d attempt=%d",
+                    self._model,
+                    response.status_code,
+                    attempt,
+                )
+                self._sleep(0.2)
+                continue
+            break
+
+        if response is None:
+            raise AiServiceUnavailable("Gemini request failed")
         if response.status_code < 200 or response.status_code >= 300:
             raise AiServiceUnavailable(f"Gemini returned HTTP {response.status_code}")
         try:
@@ -128,6 +172,13 @@ class GeminiAiProvider:
             raise AiServiceUnavailable(
                 "Gemini returned invalid structured output"
             ) from error
+
+        logger.info(
+            "Gemini request completed model=%s attempts=%d latency_ms=%d",
+            self._model,
+            attempts,
+            round((time.perf_counter() - started) * 1000),
+        )
 
         return AiExplainResult(
             explanation_vi=generated.explanation_vi,

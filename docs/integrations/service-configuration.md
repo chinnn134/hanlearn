@@ -33,6 +33,7 @@ Sao chép `.env.example` thành `.env` cục bộ hoặc dùng secret store củ
 | `AI_API_KEY` | API key server-side kiểu `SecretStr` | Chỉ `.env` ignored/secret store; không đưa vào Flutter/log |
 | `AI_MODEL` | `gemini-3.5-flash-lite` | Model Phase 10 được người dùng đổi để gỡ blocker latency/503 |
 | `AI_TIMEOUT_SECONDS` | 1–120 giây, mặc định 30 | Provider map timeout thành lỗi an toàn |
+| `AI_RETRY_ATTEMPTS` | 1–2, mặc định 2 | Chỉ retry network/5xx; timeout/429 không retry |
 | `AI_REQUESTS_PER_MINUTE` | Mặc định 2/UID | Đang áp bằng limiter in-memory một process |
 | `AI_REQUESTS_PER_DAY` | Mặc định 20/UID | Đang áp bằng limiter in-memory một process |
 
@@ -43,7 +44,7 @@ Trên PaddlePaddle 3.3.1 Windows CPU, upstream issue [#79749](https://github.com
 ## Ràng buộc adapter thật
 
 - OCR: gửi JPEG/PNG đã qua validation; không tin MIME/extension; giới hạn byte/pixel, timeout và map lỗi provider sang `503/504`. Không log token, key hoặc payload ảnh; không lưu ảnh lâu dài mặc định. WebP chỉ được preview/nhập tay ở Phase 06, chưa thuộc OCR API contract.
-- AI: nhận `vocabId` rồi lấy Hanzi/Pinyin/nghĩa từ corpus backend; không tin dữ liệu chuẩn do client gửi. Validate structured output, tối đa ba ví dụ, gắn `generatedByAi=true`, không ghi đè từ điển.
+- AI: nhận `vocabId` rồi lấy Hanzi/Pinyin/nghĩa từ corpus backend; không tin dữ liệu chuẩn do client gửi. Validate structured output, tối đa ba ví dụ, gắn `generatedByAi=true`, không ghi đè từ điển. Chỉ retry một lần với network/5xx; không retry timeout/429.
 - Multi-instance: thay limiter in-memory bằng store dùng chung có thao tác atomic trước production nhiều instance; quota phải theo UID đã xác minh.
 - Secret: dùng biến môi trường/secret manager, xoay key khi lộ; redact Authorization và provider headers khỏi log. Flutter chỉ nhận `API_BASE_URL` công khai.
 
