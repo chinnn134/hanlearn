@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -37,8 +37,9 @@ class Settings(BaseSettings):
     ocr_timeout_seconds: int = Field(default=120, ge=1, le=120)
     max_image_bytes: int = Field(default=8 * 1024 * 1024, ge=1, le=32 * 1024 * 1024)
     max_image_pixels: int = Field(default=20_000_000, ge=1, le=100_000_000)
+    ai_provider: Literal["disabled", "gemini-openai"] = "disabled"
     ai_api_base_url: str | None = None
-    ai_api_key: str | None = None
+    ai_api_key: SecretStr | None = None
     ai_model: str | None = None
     ai_timeout_seconds: int = Field(default=30, ge=1, le=120)
     ai_requests_per_minute: int = Field(default=2, ge=1, le=60)
@@ -86,6 +87,25 @@ class Settings(BaseSettings):
                 raise ValueError("OCR_DETECTION_MODEL must select PP-OCRv6")
             if not self.ocr_recognition_model.startswith("PP-OCRv6_"):
                 raise ValueError("OCR_RECOGNITION_MODEL must select PP-OCRv6")
+        if self.ai_provider == "gemini-openai":
+            if not self.ai_api_base_url or not self.ai_api_key or not self.ai_model:
+                raise ValueError(
+                    "Gemini requires AI_API_BASE_URL, AI_API_KEY and AI_MODEL"
+                )
+            parsed_ai_url = urlsplit(self.ai_api_base_url)
+            if (
+                parsed_ai_url.scheme != "https"
+                or parsed_ai_url.hostname != "generativelanguage.googleapis.com"
+                or parsed_ai_url.path.rstrip("/") != "/v1beta/openai"
+                or parsed_ai_url.query
+                or parsed_ai_url.fragment
+                or parsed_ai_url.username
+                or parsed_ai_url.password
+                or parsed_ai_url.port not in {None, 443}
+            ):
+                raise ValueError("AI_API_BASE_URL must be the official Gemini endpoint")
+            if self.ai_model != "gemini-3.8-flash":
+                raise ValueError("Phase 10 requires AI_MODEL=gemini-3.8-flash")
         if self.firebase_auth_emulator_host:
             if self.app_env != "local":
                 raise ValueError(
