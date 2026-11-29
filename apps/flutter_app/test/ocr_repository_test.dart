@@ -161,4 +161,31 @@ void main() {
       ),
     );
   });
+
+  test('OCR maps a network failure without exposing the backend URL', () async {
+    final repository = ApiOcrRepository(
+      OcrTokenAuthRepository(),
+      MockClient((request) async {
+        throw http.ClientException('Connection refused at ${request.url}');
+      }),
+      'https://private-backend.example',
+    );
+
+    await expectLater(
+      repository.recognize(image()),
+      throwsA(
+        isA<OcrApiException>()
+            .having(
+              (error) => error.message,
+              'message',
+              'Không thể kết nối OCR. Kiểm tra mạng rồi thử lại.',
+            )
+            .having(
+              (error) => error.message,
+              'does not expose URL',
+              isNot(contains('private-backend')),
+            ),
+      ),
+    );
+  });
 }

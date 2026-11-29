@@ -404,6 +404,54 @@ void main() {
     );
   });
 
+  testWidgets('scanner keeps the image and retries after an OCR failure', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository(
+      const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
+    );
+    addTearDown(auth.dispose);
+    final images = FakeImageSelectionService();
+    final ocr = FakeOcrRepository()..fail = true;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          userProfileRepositoryProvider.overrideWithValue(
+            FakeUserProfileRepository(),
+          ),
+          savedWordRepositoryProvider.overrideWithValue(
+            FakeSavedWordRepository(),
+          ),
+          learningRepositoryProvider.overrideWithValue(
+            FakeLearningRepository(),
+          ),
+          imageSelectionServiceProvider.overrideWithValue(images),
+          ocrRepositoryProvider.overrideWithValue(ocr),
+          dictionaryRepositoryProvider.overrideWithValue(
+            FakeDictionaryRepository(),
+          ),
+        ],
+        child: const HanLearnApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Scanner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chọn từ thư viện'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nhận dạng chữ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('OCR tạm thời không khả dụng.'), findsOneWidget);
+    expect(find.textContaining('hanzi.png · 1×1'), findsOneWidget);
+
+    ocr.fail = false;
+    await tester.tap(find.text('Nhận dạng chữ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã nhận dạng 1 vùng chữ'), findsOneWidget);
+  });
+
   testWidgets('dashboard summarizes saved, learned, due and recent quiz data', (
     tester,
   ) async {
