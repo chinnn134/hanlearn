@@ -121,6 +121,7 @@ flutter build apk --debug
 ## Tài liệu dự án
 
 - [Kế hoạch và tiến độ](plan.md), [quy tắc triển khai](rule.md), [backlog Kanban](kanban_management.md).
+- [Mở và nghiệm thu Flutter Web local trước Hosting](docs/demo/web-local-acceptance.md).
 - [Yêu cầu sản phẩm](docs/requirements/product-requirements.md), [kiến trúc](docs/architecture/system-architecture.md), [hợp đồng API](docs/api/openapi-contract.md), [tiêu chí nghiệm thu](docs/testing/acceptance-criteria.md).
 
 Mỗi phase nằm trên branch `phase/xx`, mỗi issue có đúng một commit mang mã `[HL-xx-yy]`. Sau DoD phase, branch được fast-forward vào `main` cục bộ. Không push nếu người dùng chưa yêu cầu.
