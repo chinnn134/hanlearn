@@ -148,6 +148,7 @@ Contract Phase 06 đã được hiện thực bằng FastAPI/Pydantic với `AiE
   ],
   "radicalNoteVi": null,
   "generatedByAi": true,
+  "providerVersion": "gemini-openai|gemini-3.5-flash-lite",
   "request_id": "req-example"
 }
 ```

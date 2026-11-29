@@ -29,6 +29,7 @@ class AiExplainResult:
     explanation_vi: str
     examples: tuple[AiExample, ...]
     radical_note_vi: str | None
+    provider_version: str | None = None
 
 
 class AiProviderError(Exception):

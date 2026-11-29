@@ -61,6 +61,7 @@ class AiExplainResponse(BaseModel):
         default=None, alias="radicalNoteVi", max_length=500
     )
     generated_by_ai: bool = Field(alias="generatedByAi")
+    provider_version: str | None = Field(default=None, alias="providerVersion")
     request_id: str
 
 
@@ -87,6 +88,7 @@ def _response(vocab_id: str, result: AiExplainResult) -> AiExplainResponse:
         examples=[AiExampleResponse(**example.__dict__) for example in result.examples],
         radicalNoteVi=result.radical_note_vi,
         generatedByAi=True,
+        providerVersion=result.provider_version,
         request_id=uuid.uuid4().hex,
     )
 

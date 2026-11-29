@@ -62,13 +62,13 @@ def test_cors_allows_only_configured_web_origin() -> None:
             "ai_provider": "gemini-openai",
             "ai_api_base_url": "http://generativelanguage.googleapis.com/v1beta/openai",
             "ai_api_key": "test-key",
-            "ai_model": "gemini-3.8-flash",
+            "ai_model": "gemini-3.5-flash-lite",
         },
         {
             "ai_provider": "gemini-openai",
             "ai_api_base_url": "https://untrusted.example/v1beta/openai",
             "ai_api_key": "test-key",
-            "ai_model": "gemini-3.8-flash",
+            "ai_model": "gemini-3.5-flash-lite",
         },
         {
             "ai_provider": "gemini-openai",
@@ -114,7 +114,7 @@ def test_gemini_configuration_uses_secret_and_official_endpoint() -> None:
         ai_provider="gemini-openai",
         ai_api_base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
         ai_api_key="private-test-key",
-        ai_model="gemini-3.8-flash",
+        ai_model="gemini-3.5-flash-lite",
     )
 
     assert settings.ai_api_key is not None

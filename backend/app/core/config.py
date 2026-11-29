@@ -104,8 +104,8 @@ class Settings(BaseSettings):
                 or parsed_ai_url.port not in {None, 443}
             ):
                 raise ValueError("AI_API_BASE_URL must be the official Gemini endpoint")
-            if self.ai_model != "gemini-3.8-flash":
-                raise ValueError("Phase 10 requires AI_MODEL=gemini-3.8-flash")
+            if self.ai_model != "gemini-3.5-flash-lite":
+                raise ValueError("Phase 10 requires AI_MODEL=gemini-3.5-flash-lite")
         if self.firebase_auth_emulator_host:
             if self.app_env != "local":
                 raise ValueError(

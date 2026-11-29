@@ -39,6 +39,7 @@ class FakeAiProvider:
                 ),
             ),
             radical_note_vi=None,
+            provider_version="fake-ai-v1",
         )
 
 
@@ -100,6 +101,7 @@ def test_ai_contract_uses_verified_dictionary_data_with_mock_provider() -> None:
     payload = response.json()
     assert payload["vocabId"] == VOCAB_ID
     assert payload["generatedByAi"] is True
+    assert payload["providerVersion"] == "fake-ai-v1"
     assert payload["explanationVi"]
     assert payload["examples"] == [
         {
