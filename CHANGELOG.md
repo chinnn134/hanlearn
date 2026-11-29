@@ -2,6 +2,11 @@
 
 Mọi thay đổi đáng chú ý của HanLearn được ghi tại đây. Dự án chưa phát hành tag công khai.
 
+## Unreleased — Phase 11 upgrades
+
+- Mở rộng corpus OpenCidian backend từ 500 lên 12.000 mục: 11.773 mục có HSK và 227 mục có nghĩa Việt hợp lệ nhưng không có HSK.
+- HSK trở thành metadata tùy chọn (`levels={}` khi thiếu); SQLite/manifest/checksum/report được tái tạo từ nguồn pin.
+
 ## [0.8.0-core] - 2026-11-22
 
 ### Có trong bản core

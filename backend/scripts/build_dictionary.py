@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 SOURCE_ID = "opencidian-17873f1"
+DEFAULT_CORPUS_LIMIT = 12_000
 HANZI_RE = re.compile(r"^[\u3400-\u4dbf\u4e00-\u9fff\U00020000-\U0002fa1f]{1,8}$")
 SPACE_RE = re.compile(r"\s+")
 TONE_DIGIT_RE = re.compile(r"[1-5]")
@@ -87,9 +88,6 @@ def normalize_entry(raw: dict[str, Any]) -> tuple[dict[str, Any] | None, str | N
         levels["hsk2"] = hsk["hsk2"]
     if isinstance(hsk.get("hsk3"), int) and 1 <= hsk["hsk3"] <= 7:
         levels["hsk3"] = hsk["hsk3"]
-    if not levels:
-        return None, "missing_verified_hsk_level"
-
     han_viet: list[dict[str, Any]] = []
     for item in raw.get("hanviet", []):
         if not isinstance(item, dict) or not isinstance(item.get("char"), str):
@@ -108,6 +106,13 @@ def normalize_entry(raw: dict[str, Any]) -> tuple[dict[str, Any] | None, str | N
     if not pinyin_search:
         return None, "invalid_pinyin_search_key"
 
+    source_refs = {
+        "entry": "cc-cedict",
+        "meaningVi": vi.get("src", "cvdict"),
+    }
+    if levels:
+        source_refs["levels"] = hsk.get("src", "hsk")
+
     return (
         {
             "vocabId": stable_vocab_id(source_entry_id),
@@ -124,11 +129,7 @@ def normalize_entry(raw: dict[str, Any]) -> tuple[dict[str, Any] | None, str | N
             "levels": levels,
             "examples": [],
             "sourceId": SOURCE_ID,
-            "sourceRefs": {
-                "entry": "cc-cedict",
-                "meaningVi": vi.get("src", "cvdict"),
-                "levels": hsk.get("src", "hsk"),
-            },
+            "sourceRefs": source_refs,
         },
         None,
     )
@@ -310,11 +311,13 @@ def build(
     review: dict[str, Any] | None = None
     if review_path is not None:
         review = json.loads(review_path.read_text(encoding="utf-8"))
-        accepted_ids = {
-            item["vocabId"]
-            for item in review.get("entries", [])
-            if item.get("decision") == "accepted"
-        }
+        accepted_ids = set(review.get("acceptedVocabIds", []))
+        if not accepted_ids:
+            accepted_ids = {
+                item["vocabId"]
+                for item in review.get("entries", [])
+                if item.get("decision") == "accepted"
+            }
         selected_ids = {item["vocabId"] for item in entries}
         if accepted_ids != selected_ids:
             raise ValueError(
@@ -333,8 +336,8 @@ def build(
         "sourceCommit": meta["commit"],
         "sourceVersion": meta.get("version"),
         "selection": (
-            "verified HSK entries with non-empty Vietnamese senses; "
-            "deterministic priority by HSK level"
+            "entries with non-empty Vietnamese senses; HSK is optional and "
+            "available HSK levels receive deterministic priority"
         ),
         "accepted": len(entries),
         "rejected": dict(sorted(rejected.items())),
@@ -359,6 +362,7 @@ def build(
         "quality": {
             "examplesPolicy": "empty_without_verified_source",
             "canonicalFieldsGeneratedByAi": False,
+            "hskOptional": True,
             "independentHumanLinguisticReview": False,
             "soloCorpusAudit": review is not None,
             "reviewManifest": review_path.as_posix() if review_path else None,
@@ -367,7 +371,11 @@ def build(
                 review.get("summary", {}).get("manualSpotChecked", 0) if review else 0
             ),
             "note": (
-                "Full deterministic solo audit and representative Vietnamese "
+                "Deterministic automated audit completed for every record; no new "
+                "manual linguistic spot-check or independent expert certification "
+                "is claimed."
+                if review and review.get("summary", {}).get("manualSpotChecked", 0) == 0
+                else "Full deterministic solo audit and representative Vietnamese "
                 "spot-check completed; no independent expert certification claimed."
                 if review
                 else "Source and structural validation completed; solo corpus audit "
@@ -391,7 +399,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--meta", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
-    parser.add_argument("--limit", type=int, default=500)
+    parser.add_argument("--limit", type=int, default=DEFAULT_CORPUS_LIMIT)
     parser.add_argument(
         "--review",
         type=Path,

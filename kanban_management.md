@@ -1,21 +1,21 @@
 # HanLearn AI — danh sách GitHub Issues cho Kanban
 
-> Phiên bản 4.9 · Nguồn: `plan.md` v3.8 · Phase 00–10 đã đạt DoD cục bộ; Phase 11 đang tạm dừng theo yêu cầu; không push.
-> Thứ tự: **core Phase 00–08 → OCR thật Phase 09 → AI API thật Phase 10 → nghiệm thu Phase 11**.
+> Phiên bản 5.0 · Nguồn: `plan.md` v3.9 · Phase 00–10 đã đạt DoD cục bộ; Phase 11 nâng cấp đang mở; Phase 12 chưa bắt đầu; không push.
+> Thứ tự: **core Phase 00–08 → OCR thật Phase 09 → AI API thật Phase 10 → nâng cấp Phase 11 → nghiệm thu Phase 12**.
 > Kiến trúc cố định: **Flutter Web + Flutter Android từ một codebase, backend Python/FastAPI**. Không `git push` nếu người dùng chưa yêu cầu.
 
 ## Cách dùng trong GitHub Projects
 
-- Tạo các milestone `Phase-00` đến `Phase-11`; tạo label `phase-00` đến `phase-11`, `flutter`, `backend`, `firebase`, `dictionary`, `learning`, `ocr`, `ai`, `testing`, `docs`, `security`, `release`, `priority-p0`, `priority-p1`, `priority-p2`.
+- Tạo các milestone `Phase-00` đến `Phase-12`; tạo label `phase-00` đến `phase-12`, `flutter`, `backend`, `firebase`, `dictionary`, `learning`, `ocr`, `ai`, `testing`, `docs`, `security`, `release`, `enhancement`, `priority-p0`, `priority-p1`, `priority-p2`.
 - Dùng cột `Backlog → Todo → In Progress → In Review → Done`. Chỉ giữ 1–2 issue ở `In Progress`; chỉ mở phase sau khi DoD phase trước đạt theo `plan.md`.
 - Mỗi hàng dưới đây là **một GitHub Issue**. Dùng cột **Tiêu đề** làm title; body gồm **Mục tiêu/Phạm vi** (theo title và phase), **Tiêu chí xong** (cột tương ứng), **Phụ thuộc** (mã issue), **Kiểm thử/bằng chứng**. Gán milestone `Phase-xx` và các label ghi ở đầu mỗi phase. Mã `HL-xx-yy` là mã backlog ổn định; sau khi tạo issue có thể ghi số `#...` vào bảng mà không đổi mã.
 - Các hàng hiện để `Backlog`. Chuyển sang `Todo` khi dependency đã xong; `In Review` khi code/tài liệu/test đã có và commit cục bộ đã tạo; `Done` khi tiêu chí xong được kiểm chứng trên nền tảng áp dụng. Mock/contract không được tính là OCR hoặc AI thật.
 - Ước lượng là **ngày công tham khảo cho solo developer**, có thể sửa theo thực tế. Nếu một hàng vượt 2 ngày, tách issue con trước khi bắt đầu, giữ liên kết với mã gốc.
-- Trợ lý tự tạo branch cục bộ `phase/xx` khi mở phase và tự tạo commit sau mỗi issue hoàn thành; người dùng không cần thao tác Git hộ. Mỗi hàng `HL-xx-yy` tương ứng **đúng một commit mới** trên branch cùng phase; subject chứa `[HL-xx-yy]`. Gộp code, test và tài liệu của issue vào commit đó. Chỉ sau khi cả phase đạt DoD mới fast-forward `main` cục bộ; không push.
+- Mặc định mỗi issue là một commit trên `phase/xx`. Riêng Phase 11 theo CR-009, mọi nâng cấp làm trên một branch `phase/11`, không quay lại branch cũ; người dùng tự stage/commit. Trợ lý không tự tạo hoặc sửa commit trừ khi người dùng yêu cầu đọc lại và đổi tên/history. Phase 12 chỉ mở khi người dùng yêu cầu; không push.
 
-**Tiến độ cục bộ:** Phase 00–09 đã tích hợp `main`; Phase 10 gồm `HL-10-01` đến `HL-10-07` đã DONE cục bộ và đóng gate. Phase 11 đang tạm dừng. Chưa tạo GitHub Issues online, chưa push.
+**Tiến độ cục bộ:** Phase 00–10 đã tích hợp `main`. `phase/11` đã fast-forward tới `main` và đang mở cho nâng cấp; thay đổi Phase 11 do người dùng commit. Phase 12 chưa mở. Chưa tạo GitHub Issues online, chưa push.
 
-Quy trình Git mẫu: từ `main` đã có phase trước, tạo `git switch -c phase/00`; hoàn thành HL-00-01 rồi commit `docs(requirements): write PRD [HL-00-01]`. Sau khi tất cả issue Phase 00 và DoD đạt, chuyển về `main`, chạy `git merge --ff-only phase/00`, rồi mới tạo `phase/01`. Lặp lại đến Phase 11. Nếu fast-forward không thực hiện được, kiểm tra và xử lý lịch sử branch trước; không ép merge hoặc push.
+Quy trình Git mặc định: từ `main` đã có phase trước, tạo `phase/xx`, làm issue rồi fast-forward sau DoD. Ngoại lệ hiện hành: `phase/11` nhận toàn bộ nâng cấp và người dùng tự commit; không checkout phase cũ. `phase/12` chỉ mở theo yêu cầu. Không ép merge hoặc push.
 
 ### Mẫu body khi tạo một issue
 
@@ -186,20 +186,31 @@ Milestone `Phase-10`; label chung `phase-10`, `ai`. **DoD:** giải thích từ 
 | HL-10-06 · DONE | Test key/quota/fallback và đóng DoD Phase 10 | HL-10-04, HL-10-05 | 1.5 | API thật, quota/retry/fallback/log, secret scan, full backend/Flutter và UI Web/Android pass; giới hạn được ghi tại `phase-10-gate.md`. |
 | HL-10-07 · DONE | Viết hướng dẫn mở và nghiệm thu Web local trước Hosting | HL-10-06 | 0.5 | Tài liệu dùng Firebase thật, backend Python/PaddleOCR/Gemini; có lệnh mở Web, hướng dẫn từng chức năng, checklist và xử lý lỗi; không deploy hoặc chạy Phase 11. |
 
-## Phase 11 — Nghiệm thu cuối và hồ sơ bảo vệ
+## Phase 11 — Nâng cấp feature/UI hiện có
 
-Milestone `Phase-11`; label chung `phase-11`, `release`. **DoD:** MVP đầy đủ Web/Android + backend Python, thực nghiệm tái kiểm, báo cáo và release cùng phiên bản, không còn P0.
+Milestone `Phase-11`; label chung `phase-11`, `enhancement`. **Cách làm:** tất cả thay đổi chéo làm trực tiếp trên `phase/11`; người dùng tự commit, nên các issue là đơn vị theo dõi thay đổi chứ không ép ánh xạ một issue/một commit.
 
 | ID | Tiêu đề issue | Phụ thuộc | Ước lượng | Tiêu chí xong / bằng chứng |
 |---|---|---:|---:|---|
-| HL-11-01 | Chạy E2E đầy đủ trên Flutter Web | HL-09-07, HL-10-06 | 1.5 | Login → ảnh/OCR/sửa → tra/lưu → học/quiz → dashboard → AI pass; lỗi/offline được ghi. |
-| HL-11-02 | Chạy E2E đầy đủ trên Flutter Android | HL-09-07, HL-10-06 | 1.5 | Cùng luồng pass trên Android APK; hai tài khoản tách biệt, mạng lỗi không crash. |
-| HL-11-03 | Tổng hợp CER, latency và kết quả nghiên cứu | HL-09-07 | 2 | Raw/normalized CER, median/p95, failure rate, cỡ mẫu/giới hạn, số đo thật dù không đạt CER mục tiêu. |
-| HL-11-04 | Rà bảo mật, P0, quota và smoke test release | HL-11-01, HL-11-02 | 2 | Rules/secrets/log/quota/CORS và bản build thật đã kiểm; không còn P0. |
-| HL-11-05 | Hoàn thiện README, API và báo cáo đồ án | HL-11-03, HL-11-04 | 2 | Docs/test report/results CSV, kiến trúc và báo cáo theo yêu cầu trường có kết quả tái kiểm. |
-| HL-11-06 | Làm slide tiếng Anh và video demo | HL-11-05 | 2 | Slide khoảng 12–16 trang, video khoảng 3–6 phút trình bày luồng thật, không lộ secret. |
-| HL-11-07 | Chốt release và checklist nghiệm thu MVP | HL-11-06 | 1 | Web/APK/backend/docs/changelog cùng phiên bản; tag `v1.0.0-mvp` chỉ khi mọi DoD đạt. |
+| HL-11-01 · DONE | Mở rộng corpus OpenCidian và giữ HSK tùy chọn | HL-10-07 | 1.5 | 12.000 mục: 11.773 có HSK, 227 thiếu HSK; SQLite/manifest/checksum/report tái tạo, rebuild hash trùng; backend 54/54, Flutter 45/45 pass, provenance giữ nguyên. Người dùng chưa commit. |
+| HL-11-02 · BACKLOG | Nâng cấp các feature cũ theo yêu cầu mới | HL-11-01 | TBD | Mỗi yêu cầu mới được ghi phạm vi, file ảnh hưởng và test; không checkout branch phase cũ. |
+| HL-11-03 · BACKLOG | Cập nhật UI/UX Flutter Web và Android | HL-11-02 | TBD | Responsive/accessibility/state và hành vi hai nền tảng được kiểm tra theo từng batch được người dùng duyệt. |
+| HL-11-04 · BACKLOG | Ổn định bản nâng cấp trước bàn giao Phase 12 | HL-11-01–03 | 1 | Không nhận là nghiệm thu cuối; chỉ xác nhận các nâng cấp đã yêu cầu sẵn sàng chuyển sang Phase 12. |
+
+## Phase 12 — Nghiệm thu cuối và hồ sơ bảo vệ
+
+Milestone `Phase-12`; label chung `phase-12`, `release`. Chỉ bắt đầu khi người dùng yêu cầu. **DoD:** MVP đầy đủ Web/Android + backend Python, thực nghiệm tái kiểm, báo cáo và release cùng phiên bản, không còn P0.
+
+| ID | Tiêu đề issue | Phụ thuộc | Ước lượng | Tiêu chí xong / bằng chứng |
+|---|---|---:|---:|---|
+| HL-12-01 | Chạy E2E đầy đủ trên Flutter Web | HL-11-04 | 1.5 | Login → ảnh/OCR/sửa → tra/lưu → học/quiz → dashboard → AI pass; lỗi/offline được ghi. |
+| HL-12-02 | Chạy E2E đầy đủ trên Flutter Android | HL-11-04 | 1.5 | Cùng luồng pass trên Android APK; hai tài khoản tách biệt, mạng lỗi không crash. |
+| HL-12-03 | Tổng hợp CER, latency và kết quả nghiên cứu | HL-09-07, HL-11-04 | 2 | Raw/normalized CER, median/p95, failure rate, cỡ mẫu/giới hạn, số đo thật dù không đạt CER mục tiêu. |
+| HL-12-04 | Rà bảo mật, P0, quota và smoke test release | HL-12-01, HL-12-02 | 2 | Rules/secrets/log/quota/CORS và bản build thật đã kiểm; không còn P0. |
+| HL-12-05 | Hoàn thiện README, API và báo cáo đồ án | HL-12-03, HL-12-04 | 2 | Docs/test report/results CSV, kiến trúc và báo cáo theo yêu cầu trường có kết quả tái kiểm. |
+| HL-12-06 | Làm slide tiếng Anh và video demo | HL-12-05 | 2 | Slide khoảng 12–16 trang, video khoảng 3–6 phút trình bày luồng thật, không lộ secret. |
+| HL-12-07 | Chốt release và checklist nghiệm thu MVP | HL-12-06 | 1 | Web/APK/backend/docs/changelog cùng phiên bản; tag `v1.0.0-mvp` chỉ khi mọi DoD đạt. |
 
 ## Quy tắc đồng bộ backlog
 
-Khi `plan.md` đổi, cập nhật issue tương ứng tại đây và trên GitHub Projects trong cùng lượt: thêm/sửa tiêu chí, dependency, phase và nhãn; ghi mã thay đổi yêu cầu (CR-xxx) vào issue chịu tác động. Không chuyển issue sang Done chỉ vì đã tạo commit; cần bằng chứng kiểm tra. Issue là đơn vị commit: nếu việc quá lớn, chia issue trước; mỗi issue hoàn thành tạo đúng một commit trên branch phase tương ứng, chỉ stage file liên quan. Sau DoD phase, fast-forward `main` cục bộ. **Không push**.
+Khi `plan.md` đổi, cập nhật issue tương ứng tại đây và trên GitHub Projects trong cùng lượt: thêm/sửa tiêu chí, dependency, phase và nhãn; ghi mã thay đổi yêu cầu (CR-xxx) vào issue chịu tác động. Không chuyển issue sang Done chỉ vì có commit; cần bằng chứng kiểm tra. Riêng Phase 11, người dùng quyết định ranh giới và message commit; trợ lý chỉ báo diff/test và không stage/commit. Sau khi người dùng chốt phase mới fast-forward `main`. **Không push**.

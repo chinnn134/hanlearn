@@ -1,6 +1,6 @@
 # HanLearn AI — kế hoạch thực thi
 
-> Phiên bản 3.8, cập nhật 2026-11-29 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–10 đã đạt DoD cục bộ; Phase 11 đang tạm dừng theo yêu cầu; không push.
+> Phiên bản 3.9, cập nhật 2026-11-29 theo CR-001 đến CR-009. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–10 đã đạt DoD cục bộ; Phase 11 là nâng cấp feature/UI đang mở; Phase 12 chỉ bắt đầu theo yêu cầu; không push.
 
 ## 1. Mục tiêu và thay đổi thứ tự
 
@@ -14,10 +14,10 @@ Sản phẩm cuối: đăng nhập → chụp/tải ảnh chữ Hán giản th�
 
 ## 2. Workflow mỗi lượt
 
-1. Đọc `rule.md`, file này, `kanban_management.md`, tài liệu nguồn và hiện trạng repo; xác định phase/DoD/dependency và issue `HL-xx-yy` nhỏ có thể kiểm chứng. Mỗi issue là một đơn vị commit; tách issue nếu quá lớn.
-2. **Trợ lý tự tạo** branch cục bộ `phase/xx` từ `main` đã tích hợp phase trước khi mở phase. Trước mỗi issue, trợ lý xác nhận đang ở đúng branch; nêu mục tiêu, file dự kiến, cách làm, kiểm thử và rủi ro. Chỉ làm issue của phase đang mở.
-3. Sau mỗi issue, **trợ lý tự** chạy kiểm tra, cập nhật checklist/nhật ký/docs, kiểm tra diff, `git add` đúng file của issue rồi tạo **một commit cục bộ duy nhất** mang mã `[HL-xx-yy]`. Báo file đổi, lệnh/kết quả thật, commit và blocker. Người dùng không cần thao tác Git thay trợ lý. Không gom hai issue vào một commit hoặc tạo commit không có issue trên branch phase. Không `git push`. Mock/stub/contract test không chứng minh OCR/AI thật.
-4. Yêu cầu mới được xử lý theo mục 5; cập nhật các issue Kanban chịu tác động trong cùng lượt. Chỉ chuyển phase khi DoD có bằng chứng. Với tính năng người dùng, bằng chứng phải bao gồm Flutter Web **và** Flutter Android; với API, phải có backend Python chạy và được kiểm tra. Khi phase đạt DoD, fast-forward `main` cục bộ từ branch phase, rồi mới mở branch phase tiếp theo. Trạng thái: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `DONE`; một phase triển khai chính tại một thời điểm.
+1. Đọc `rule.md`, file này, `kanban_management.md`, tài liệu nguồn và hiện trạng repo; xác định phase/DoD/dependency và phạm vi thay đổi có thể kiểm chứng.
+2. Phase 11 dùng duy nhất branch `phase/11` cho mọi nâng cấp feature/UI/schema/corpus, kể cả phần vốn thuộc phase cũ; không checkout branch cũ. Phase 12 chỉ được mở khi người dùng yêu cầu bắt đầu kiểm thử cuối.
+3. Trong Phase 11, trợ lý chạy kiểm tra, cập nhật checklist/nhật ký/docs và báo diff/kết quả nhưng **không `git add`, commit, amend, rebase hoặc đổi message**. Người dùng tự commit; trợ lý chỉ đọc và chỉnh tên/history commit khi được yêu cầu rõ. Không `git push`.
+4. Yêu cầu mới được xử lý theo mục 5 và cập nhật Kanban cùng lượt. Các nâng cấp Phase 11 cần test phù hợp nhưng chưa được coi là gate nghiệm thu cuối; gate Web/Android/backend đầy đủ thuộc Phase 12.
 
 ## 3. Roadmap mới
 
@@ -34,9 +34,10 @@ Sản phẩm cuối: đăng nhập → chụp/tải ảnh chữ Hán giản th�
 | 08 | Build và demo bản core | 07 | Web/APK core, hướng dẫn chạy và giới hạn | DONE |
 | 09 | **Tích hợp OCR thật** | 06, 08; PaddleOCR đã chọn | Ảnh → OCR → sửa → tra/lưu; CER/latency | DONE |
 | 10 | **Tích hợp AI API thật** | 03, 08; key/service sẵn | Giải thích, validation/quota/fallback/rubric, hướng dẫn nghiệm thu Web local | DONE |
-| 11 | Nghiệm thu cuối, báo cáo, release | 09, 10 | E2E đầy đủ, thực nghiệm, hồ sơ bảo vệ | PAUSED BY USER |
+| 11 | **Nâng cấp feature/UI hiện có** | 09, 10 | Corpus lớn hơn, nâng cấp chéo chức năng và giao diện | IN PROGRESS |
+| 12 | Nghiệm thu cuối, báo cáo, release | 11 | E2E đầy đủ, thực nghiệm, hồ sơ bảo vệ | USER-GATED / NOT STARTED |
 
-Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 11 kiểm thử và phát hành sau tích hợp. Có thể đổi thứ tự 09/10 bằng quyết định ghi vào nhật ký nếu service AI sẵn trước. Các số phase trong tài liệu nguồn là lộ trình cũ. Mốc M1 hết 03: nhập tay/tra/lưu; M2 hết 05: học và tiến độ; M3 hết 08: bản core chạy; M4 hết 11: MVP có OCR/AI thật.
+Phase 09 và 10 tích hợp OCR/AI thật. Theo CR-009, Phase 11 là vùng nâng cấp chéo feature/UI và không quay lại các branch cũ; Phase 12 kiểm thử/phát hành sau tích hợp và chỉ mở khi người dùng yêu cầu. Các số phase trong tài liệu nguồn là lộ trình cũ. Mốc M1 hết 03: nhập tay/tra/lưu; M2 hết 05: học và tiến độ; M3 hết 08: bản core chạy; M4 hết 12: MVP đã nâng cấp và nghiệm thu đủ.
 
 ## 4. Chi tiết phase và Definition of Done
 
@@ -143,7 +144,15 @@ Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 
 - [x] Viết hướng dẫn mở Web local với Firebase thật, backend Python/PaddleOCR/Gemini và checklist sử dụng/nghiệm thu trước Firebase Hosting. Bằng chứng: `HL-10-07`, `docs/demo/web-local-acceptance.md`.
 - **DoD: ĐẠT cục bộ.** API/provider thật, secret boundary, quota/retry/fallback, Web/Android UI và rubric 30 mẫu đều có bằng chứng. Tỷ lệ lỗi rubric 10% là giới hạn đã công bố, không được trình bày thành AI luôn đúng.
 
-### Phase 11 — Nghiệm thu cuối
+### Phase 11 — Nâng cấp feature/UI hiện có
+
+- [x] Mở rộng corpus OpenCidian từ 500 lên 12.000 mục: 11.773 mục có HSK và 227 mục có nghĩa Việt hợp lệ nhưng thiếu HSK; `levels={}` khi thiếu.
+- [x] Tái tạo SQLite backend, source/review manifest, checksum và build/quality report; rebuild cùng SHA-256, giữ provenance/CC BY-SA và không dùng AI làm nghĩa canonical. Bằng chứng: `HL-11-01`, `docs/testing/phase-11-dictionary-expansion.md`.
+- [ ] Ghi nhận các yêu cầu nâng cấp feature/UI tiếp theo trên cùng `phase/11`; không checkout branch phase cũ.
+- [ ] Chạy kiểm tra phù hợp sau từng thay đổi nhưng chưa gọi đây là gate nghiệm thu cuối.
+- **Commit ownership:** người dùng tự stage/commit; trợ lý chỉ rà và đổi tên commit khi được yêu cầu rõ. Không push.
+
+### Phase 12 — Nghiệm thu cuối
 
 - [ ] E2E Web/Android: login → ảnh → OCR → sửa → tra → lưu → học/quiz/lịch ôn → dashboard → AI explain; hai tài khoản/offline/lỗi mạng.
 - [ ] Báo CER raw/normalized, median/p95 latency, failure rate, cỡ mẫu/giới hạn; mục tiêu nghiên cứu CER ≤ 10% trên tập chữ in rõ được định nghĩa trước, công bố số thật dù không đạt.
@@ -166,6 +175,7 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | CR-006 | 2026-11-20 | Người dùng giao trợ lý chịu trách nhiệm tạo branch và commit | Trợ lý tự thực hiện toàn bộ thao tác Git cục bộ theo issue/phase; người dùng không phải tạo branch/commit hộ; vẫn không push | APPLIED |
 | CR-007 | 2026-11-20 | Người dùng báo đã tạo Firebase DB, đặt Project ID `hanlearn-7553f` trong `.env` và chưa tạo Web/Android app; yêu cầu tiếp tục Phase 02 | Tách bước local Emulator/bootstrap thành `HL-02-00` để có commit kiểm chứng riêng; `HL-02-01` vẫn yêu cầu tạo/cấu hình app Web/Android và kiểm chứng project thật. Không hạ DoD Auth/đồng bộ. | APPLIED |
 | CR-008 | 2026-11-22 | Người dùng chọn repository PaddlePaddle/PaddleOCR và yêu cầu tự tải/build service | Mở Phase 09; pin PaddleOCR v3.7.0/commit, PaddlePaddle 3.3.1, PP-OCRv6 medium CPU; backend Python sở hữu service/model | APPLIED |
+| CR-009 | 2026-11-29 | Người dùng đổi Phase 11 thành phase nâng cấp feature/UI chéo, dời kiểm thử cuối sang Phase 12; không quay lại branch cũ và người dùng tự commit trong Phase 11 | Dùng duy nhất `phase/11` cho mọi nâng cấp, dời checklist nghiệm thu/release sang `phase/12`, chỉ mở Phase 12 khi được yêu cầu; trợ lý không tự stage/commit/rewrite trong Phase 11 | APPLIED |
 
 ## 6. Nhật ký tiến độ và nghiệm thu
 
@@ -258,5 +268,7 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-28 | Phase 10 · HL-10-05 | Chạy 30 headword phân bố toàn corpus qua Gemini thật, 30/30 schema pass; review từng dòng không dùng Gemini tự chấm: 27/30 đạt, lỗi nghiêm trọng ở `一`, `没关系`, `累 (léi)`. Median 1639,5 ms, p95 2024 ms; lưu raw/metadata/rubric và giới hạn review chưa độc lập. | Commit issue, Phase 10 đạt DoD; fast-forward `main` cục bộ rồi mở `phase/11`. Không push. |
 | 2026-11-28 | Phase 10 · HL-10-06 | Đối chiếu gate tích hợp cuối: provider/route thật, secret scan, schema, quota/retry/fallback/log, 53 backend/evaluation tests, 44 Flutter tests, Web release và Android APK install/launch đều pass; giữ giới hạn limiter một process và rubric 10% lỗi. | Commit issue đóng Phase 10; fast-forward `main` và `phase/11` cục bộ. Không push. |
 | 2026-11-29 | Phase 10 · HL-10-07 | Viết `docs/demo/web-local-acceptance.md`: chuẩn bị `.env`, mở backend bằng `.venv-ocr`, chạy Flutter Web port 3000 với Firebase thật, hướng dẫn từng chức năng và checklist/lỗi thường gặp trước Hosting. Không chạy Phase 11, không deploy. | Commit tài liệu trên `phase/10`, fast-forward cục bộ vào `main`; Phase 11 tiếp tục tạm dừng. Không push. |
+| 2026-11-29 | Phase 11 · CR-009 | Fast-forward `phase/11` tới `main`; đổi Phase 11 thành phase nâng cấp feature/UI, dời nghiệm thu cuối sang Phase 12 và chuyển quyền tạo commit Phase 11 cho người dùng. | Bắt đầu mọi nâng cấp mới trên `phase/11`; ưu tiên corpus OpenCidian. Không stage/commit/push; Phase 12 chưa mở. |
+| 2026-11-29 | Phase 11 · HL-11-01 | Mở rộng OpenCidian SQLite lên 12.000 mục (11.773 có HSK, 227 thiếu HSK), tái tạo review/source manifest, build report và checksum; rebuild hash trùng, backend 54/54 và Flutter 45/45 pass. | Thay đổi để unstaged/uncommitted cho người dùng tự commit. Tiếp tục nhận các yêu cầu nâng cấp Phase 11; không push. |
 
-**Bước tiếp theo:** người dùng chạy checklist nghiệm thu Web local trong `docs/demo/web-local-acceptance.md`. Chỉ tiếp tục Phase 11 hoặc deploy Hosting khi người dùng yêu cầu; không push.
+**Bước tiếp theo:** người dùng xem và tự commit `HL-11-01`; tiếp tục nhận các yêu cầu nâng cấp feature/UI trên `phase/11`. Phase 12 chỉ bắt đầu khi người dùng yêu cầu; không push.
