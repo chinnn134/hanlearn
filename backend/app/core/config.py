@@ -23,9 +23,18 @@ class Settings(BaseSettings):
         REPO_ROOT / "backend/data/dictionary/hanlearn_dictionary.sqlite3"
     )
     allowed_origins: str = Field(default="http://localhost:3000")
+    ocr_provider: Literal["disabled", "paddleocr"] = "disabled"
+    ocr_device: str = "cpu"
+    ocr_version: str = "PP-OCRv6"
+    ocr_detection_model: str = "PP-OCRv6_medium_det"
+    ocr_recognition_model: str = "PP-OCRv6_medium_rec"
+    ocr_model_cache_dir: Path = REPO_ROOT / ".cache/paddleocr"
+    ocr_cpu_threads: int = Field(default=6, ge=1, le=32)
+    ocr_detection_limit_side_len: int = Field(default=960, ge=320, le=4000)
+    ocr_enable_mkldnn: bool = False
     ocr_service_url: str | None = None
     ocr_service_api_key: str | None = None
-    ocr_timeout_seconds: int = Field(default=30, ge=1, le=120)
+    ocr_timeout_seconds: int = Field(default=120, ge=1, le=120)
     max_image_bytes: int = Field(default=8 * 1024 * 1024, ge=1, le=32 * 1024 * 1024)
     max_image_pixels: int = Field(default=20_000_000, ge=1, le=100_000_000)
     ai_api_base_url: str | None = None
@@ -63,6 +72,20 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_deployment(self) -> "Settings":
         self.dictionary_db_path = self.dictionary_db_path.resolve()
+        self.ocr_model_cache_dir = self.ocr_model_cache_dir.resolve()
+        if self.ocr_provider == "paddleocr":
+            if self.ocr_device != "cpu":
+                raise ValueError("Phase 09 PaddleOCR baseline supports OCR_DEVICE=cpu")
+            if self.ocr_enable_mkldnn:
+                raise ValueError(
+                    "OCR_ENABLE_MKLDNN must stay false for PaddlePaddle 3.3.1 Windows"
+                )
+            if not self.ocr_version.startswith("PP-OCRv6"):
+                raise ValueError("OCR_VERSION must select PP-OCRv6")
+            if not self.ocr_detection_model.startswith("PP-OCRv6_"):
+                raise ValueError("OCR_DETECTION_MODEL must select PP-OCRv6")
+            if not self.ocr_recognition_model.startswith("PP-OCRv6_"):
+                raise ValueError("OCR_RECOGNITION_MODEL must select PP-OCRv6")
         if self.firebase_auth_emulator_host:
             if self.app_env != "local":
                 raise ValueError(

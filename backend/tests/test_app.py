@@ -51,6 +51,12 @@ def test_cors_allows_only_configured_web_origin() -> None:
             "firebase_auth_emulator_host": "127.0.0.1:9099",
         },
         {"firebase_auth_emulator_host": "remote.example:9099"},
+        {"ocr_provider": "paddleocr", "ocr_device": "gpu:0"},
+        {"ocr_provider": "paddleocr", "ocr_enable_mkldnn": True},
+        {"ocr_provider": "paddleocr", "ocr_version": "PP-OCRv5"},
+        {"ocr_provider": "paddleocr", "ocr_detection_model": "unknown"},
+        {"ocr_provider": "paddleocr", "ocr_recognition_model": "unknown"},
+        {"ocr_timeout_seconds": 121},
     ],
 )
 def test_unsafe_configuration_is_rejected(overrides: dict[str, object]) -> None:
@@ -66,3 +72,18 @@ def test_staging_accepts_explicit_https_origin() -> None:
         allowed_origins="https://staging.example",
     )
     assert settings.cors_origins == ["https://staging.example"]
+
+
+def test_paddleocr_baseline_resolves_cache_and_models() -> None:
+    settings = Settings(
+        _env_file=None,
+        ocr_provider="paddleocr",
+        ocr_model_cache_dir=".cache/test-paddleocr",
+    )
+
+    assert settings.ocr_model_cache_dir.is_absolute()
+    assert settings.ocr_device == "cpu"
+    assert settings.ocr_detection_model == "PP-OCRv6_medium_det"
+    assert settings.ocr_recognition_model == "PP-OCRv6_medium_rec"
+    assert settings.ocr_timeout_seconds == 120
+    assert settings.ocr_enable_mkldnn is False

@@ -29,6 +29,8 @@ curl.exe http://127.0.0.1:8000/health
 
 Kết quả: `{"status":"ok"}` với HTTP 200. Tài liệu OpenAPI sinh bởi FastAPI ở `http://127.0.0.1:8000/docs`. Namespace `/api/v1` có Dictionary search/detail yêu cầu Firebase ID token. `/health` chỉ báo tiến trình API sống, không báo Firebase/OCR/AI sẵn sàng.
 
+Để bật PaddleOCR thật ở Phase 09, tạo môi trường riêng từ `backend/requirements-ocr.lock`, đặt `OCR_PROVIDER=paddleocr` và chạy Uvicorn bằng Python của môi trường đó. Lần đầu service tải model PP-OCRv6 medium vào `OCR_MODEL_CACHE_DIR`; không commit cache. Trên Windows CPU phải giữ `OCR_ENABLE_MKLDNN=false`. Chi tiết và lệnh smoke ở `docs/integrations/service-configuration.md`.
+
 ## Chạy Flutter Web
 
 ```powershell

@@ -123,8 +123,8 @@ Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 
 
 ### Phase 09 — OCR thật
 
-- [ ] Chốt OCR service thực tế: endpoint, auth, response, giới hạn. Nếu PaddleOCR nội bộ, khóa model/version và cấu hình máy.
-- [ ] Hiện thực `OcrProvider` và API OCR; validate ảnh/EXIF/size/pixel, file hỏng/timeout/empty; model chỉ load một lần nếu nội bộ.
+- [x] Chốt PaddleOCR v3.7.0/PaddlePaddle 3.3.1, PP-OCRv6 medium CPU; khóa source commit, model hashes, cache, license, cấu hình máy và contract. Bằng chứng: `HL-09-01`.
+- [x] Hiện thực `PaddleOcrProvider` singleton và API OCR; validate ảnh/size/pixel/file hỏng, empty output, timeout/queue/concurrency; tắt oneDNN do upstream Windows bug. Real route smoke 200. Bằng chứng: `HL-09-02`.
 - [ ] Nối Scanner → OCR thật → Result/Edit → xác nhận → tra/lưu; cảnh báo confidence thấp; chỉ lưu text sau xác nhận, không lưu ảnh nhạy cảm dài hạn mặc định.
 - [ ] Dataset manifest/ground truth có quyền dùng, dev/test cố định, mục tiêu 200–300 ảnh nếu khả thi; định nghĩa normalize, CER = (S+D+I)/N, latency/failure.
 - [ ] So sánh ảnh gốc và OpenCV preprocessing khi điều khiển được pipeline; nếu service ngoài là hộp đen, ghi phép thử khả thi/giới hạn, không bịa thực nghiệm.
@@ -242,5 +242,6 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-22 | Phase 08 · HL-08-03 | Chọn backend **local demo** để không tự ý deploy/mở firewall/tạo chi phí cloud. Viết `docs/demo/core-local-demo.md` với setup và 4 terminal Firebase/Backend/Web/Android, kịch bản core, URL Web/Android emulator/thiết bị thật/public; README cập nhật Phase 08. Ghi ràng buộc public: HTTPS, CORS origin cụ thể, production Firebase verifier, secret store, clock; release Android không cleartext. OCR/AI thật vẫn chưa tích hợp. | Commit HL-08-03; tiếp tục HL-08-04 changelog/giới hạn và gate Phase 08; không push. |
 | 2026-11-22 | Phase 08 · HL-08-04 | Định danh bản core `0.8.0-core`, đổi Flutter package/APK thành `0.8.0+8`, thêm `CHANGELOG.md` và `docs/release/core-release-notes.md`. Flutter format/analyze sạch, 33/33 tests; Web release build và HTTP smoke pass; Android debug APK build/cài/mở với version 0.8.0 (code 8); backend Ruff + 30/30 pytest + pip check và Rules 7/7 pass. Ghi rõ nhập tay, local demo, OCR/AI chưa tích hợp và không có tag `v1.0.0-mvp`. | Phase 08 đạt DoD; fast-forward vào `main` cục bộ. Phase 09 `BLOCKED` cho đến khi có OCR service thật; không push. |
 | 2026-11-22 | Phase 09 · HL-09-01 | Người dùng chọn PaddleOCR. Mở `phase/09`, clone tag v3.7.0 ngoài repo và pin commit `b03f464…1b4`, PaddlePaddle 3.3.1, PaddleX 3.7.2, PP-OCRv6 medium, CPU/Paddle static. Môi trường `.venv-ocr` Python 3.13 import/pip check pass; pipeline tải đủ hai model chính thức và khởi tạo thật. Ghi dependency lock, model hash/cache, kiến trúc singleton, timeout/concurrency, contract/giới hạn/license; không tắt TLS khi BOS lỗi CA mà dùng fallback chính thức. | Commit HL-09-01; tiếp tục HL-09-02 provider/API. Không push. |
+| 2026-11-22 | Phase 09 · HL-09-02 | Hiện thực `PaddleOcrProvider` load một lần, inference ngoài event loop với hàng đợi đơn/timeout, chuyển text/score/polygon sang contract và giữ ảnh trong memory. Settings khóa CPU/PP-OCRv6/model/cache/thread/max960; phát hiện upstream Paddle #79749 và tắt MKL-DNN. Unit/config/API tests 41/41 trên cả core venv và OCR venv; real route smoke ảnh JPEG 700×350 trả 200, 25 detection trong 18.788 ms. | Commit HL-09-02; tiếp tục HL-09-03 nối Flutter Scanner/Result/Edit với API thật; không push. |
 
-**Bước tiếp theo:** hoàn tất `HL-09-01`, sau đó hiện thực `HL-09-02` PaddleOCR provider/API; không push.
+**Bước tiếp theo:** commit `HL-09-02`, sau đó nối Flutter Web/Android với OCR thật ở `HL-09-03`; không push.
