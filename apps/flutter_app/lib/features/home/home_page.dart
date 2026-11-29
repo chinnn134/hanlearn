@@ -267,7 +267,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                 const SizedBox(height: 16),
                 const Text(
-                  'Lịch sử quét sẽ xuất hiện sau khi OCR thật được tích hợp.',
+                  'Lịch sử quét chưa được lưu; ảnh OCR chỉ được xử lý trong request hiện tại.',
                 ),
               ],
             ],

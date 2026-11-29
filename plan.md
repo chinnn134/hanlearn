@@ -1,6 +1,6 @@
 # HanLearn AI — kế hoạch thực thi
 
-> Phiên bản 2.5, cập nhật 2026-11-22 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–08 đã đạt DoD cục bộ; Phase 09 đang triển khai; không push.
+> Phiên bản 2.6, cập nhật 2026-11-22 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–08 đã đạt DoD cục bộ; Phase 09 đang triển khai; không push.
 
 ## 1. Mục tiêu và thay đổi thứ tự
 
@@ -125,7 +125,7 @@ Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 
 
 - [x] Chốt PaddleOCR v3.7.0/PaddlePaddle 3.3.1, PP-OCRv6 medium CPU; khóa source commit, model hashes, cache, license, cấu hình máy và contract. Bằng chứng: `HL-09-01`.
 - [x] Hiện thực `PaddleOcrProvider` singleton và API OCR; validate ảnh/size/pixel/file hỏng, empty output, timeout/queue/concurrency; tắt oneDNN do upstream Windows bug. Real route smoke 200. Bằng chứng: `HL-09-02`.
-- [ ] Nối Scanner → OCR thật → Result/Edit → xác nhận → tra/lưu; cảnh báo confidence thấp; chỉ lưu text sau xác nhận, không lưu ảnh nhạy cảm dài hạn mặc định.
+- [x] Nối Scanner → OCR thật → Result/Edit → xác nhận → tra/lưu; cảnh báo confidence thấp; chỉ lưu text sau xác nhận, không lưu ảnh nhạy cảm dài hạn mặc định. Web chạy đầy đủ đến lưu; Android AVD gọi OCR thật 25 vùng chữ. Bằng chứng: `HL-09-03`, `docs/testing/phase-09-ocr-ui-e2e.md`.
 - [ ] Dataset manifest/ground truth có quyền dùng, dev/test cố định, mục tiêu 200–300 ảnh nếu khả thi; định nghĩa normalize, CER = (S+D+I)/N, latency/failure.
 - [ ] So sánh ảnh gốc và OpenCV preprocessing khi điều khiển được pipeline; nếu service ngoài là hộp đen, ghi phép thử khả thi/giới hạn, không bịa thực nghiệm.
 - [ ] Test service thật trên Web/Android, ảnh xấu/lỗi mạng; lưu service/model version/cấu hình.
@@ -243,5 +243,6 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-22 | Phase 08 · HL-08-04 | Định danh bản core `0.8.0-core`, đổi Flutter package/APK thành `0.8.0+8`, thêm `CHANGELOG.md` và `docs/release/core-release-notes.md`. Flutter format/analyze sạch, 33/33 tests; Web release build và HTTP smoke pass; Android debug APK build/cài/mở với version 0.8.0 (code 8); backend Ruff + 30/30 pytest + pip check và Rules 7/7 pass. Ghi rõ nhập tay, local demo, OCR/AI chưa tích hợp và không có tag `v1.0.0-mvp`. | Phase 08 đạt DoD; fast-forward vào `main` cục bộ. Phase 09 `BLOCKED` cho đến khi có OCR service thật; không push. |
 | 2026-11-22 | Phase 09 · HL-09-01 | Người dùng chọn PaddleOCR. Mở `phase/09`, clone tag v3.7.0 ngoài repo và pin commit `b03f464…1b4`, PaddlePaddle 3.3.1, PaddleX 3.7.2, PP-OCRv6 medium, CPU/Paddle static. Môi trường `.venv-ocr` Python 3.13 import/pip check pass; pipeline tải đủ hai model chính thức và khởi tạo thật. Ghi dependency lock, model hash/cache, kiến trúc singleton, timeout/concurrency, contract/giới hạn/license; không tắt TLS khi BOS lỗi CA mà dùng fallback chính thức. | Commit HL-09-01; tiếp tục HL-09-02 provider/API. Không push. |
 | 2026-11-22 | Phase 09 · HL-09-02 | Hiện thực `PaddleOcrProvider` load một lần, inference ngoài event loop với hàng đợi đơn/timeout, chuyển text/score/polygon sang contract và giữ ảnh trong memory. Settings khóa CPU/PP-OCRv6/model/cache/thread/max960; phát hiện upstream Paddle #79749 và tắt MKL-DNN. Unit/config/API tests 41/41 trên cả core venv và OCR venv; real route smoke ảnh JPEG 700×350 trả 200, 25 detection trong 18.788 ms. | Commit HL-09-02; tiếp tục HL-09-03 nối Flutter Scanner/Result/Edit với API thật; không push. |
+| 2026-11-22 | Phase 09 · HL-09-03 | Flutter Web/Android gửi multipart JPEG/PNG với Firebase ID token, retry đúng một lần khi 401 và timeout có kiểm soát; Scanner chỉ gửi khi bấm nhận dạng, preview cục bộ, hiện 25 vùng/confidence/latency, cho sửa rồi xác nhận tra/lưu. Web E2E chạy đến `学习` và lưu; Android AVD OCR thật 25 vùng. Sửa Web Emulator host thành IPv4 `127.0.0.1`. Flutter 37/37, analyze, Web release và Android debug build pass. | Commit HL-09-03; tiếp tục HL-09-04 manifest/ground truth cố định. Không push. |
 
-**Bước tiếp theo:** commit `HL-09-02`, sau đó nối Flutter Web/Android với OCR thật ở `HL-09-03`; không push.
+**Bước tiếp theo:** tạo manifest/ground truth có nguồn và cố định dev/test ở `HL-09-04`; không push.

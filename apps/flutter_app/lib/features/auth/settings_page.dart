@@ -53,12 +53,14 @@ class SettingsPage extends ConsumerWidget {
                       : _apiBaseUrl,
                   ready: _apiBaseUrl.isNotEmpty,
                 ),
-                const _StatusTile(
+                _StatusTile(
                   icon: Icons.document_scanner_outlined,
                   title: 'OCR',
-                  status: 'Chưa tích hợp',
-                  detail: 'Sẽ dùng service thật qua backend ở Phase 09.',
-                  ready: false,
+                  status: _apiBaseUrl.isEmpty
+                      ? 'Chưa cấu hình backend'
+                      : 'Qua backend',
+                  detail: 'PaddleOCR chạy ở backend khi OCR_PROVIDER=paddleocr; ảnh chỉ gửi khi bấm Nhận dạng.',
+                  ready: _apiBaseUrl.isNotEmpty,
                 ),
                 const _StatusTile(
                   icon: Icons.auto_awesome_outlined,
@@ -74,8 +76,7 @@ class SettingsPage extends ConsumerWidget {
               title: 'Quyền riêng tư',
               children: [
                 Text(
-                  'Ứng dụng bản core không tải ảnh lên vì OCR chưa được tích hợp. '
-                  'Không lưu API key trong ứng dụng hoặc repository.',
+                  'Ảnh OCR chỉ được gửi tới backend khi người dùng chủ động bấm Nhận dạng và không được lưu lâu dài mặc định. Không lưu API key trong ứng dụng hoặc repository.',
                 ),
               ],
             ),
