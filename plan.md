@@ -148,6 +148,8 @@ Phase 09 và 10 tích hợp OCR/AI thật. Theo CR-009, Phase 11 là vùng nâng
 
 - [x] Mở rộng corpus OpenCidian từ 500 lên 12.000 mục: 11.773 mục có HSK và 227 mục có nghĩa Việt hợp lệ nhưng thiếu HSK; `levels={}` khi thiếu.
 - [x] Tái tạo SQLite backend, source/review manifest, checksum và build/quality report; rebuild cùng SHA-256, giữ provenance/CC BY-SA và không dùng AI làm nghĩa canonical. Bằng chứng: `HL-11-01`, `docs/testing/phase-11-dictionary-expansion.md`.
+- [ ] Đóng gói backend Python/FastAPI + SQLite + PaddleOCR cho Cloud Run, giữ Gemini key trong Secret Manager và chỉ cho phép origin Hosting cụ thể. `HL-11-05` đang chờ project `hanlearn-7553f` bật billing.
+- [ ] Sau khi có URL backend HTTPS, build Flutter Web/Android cùng `API_BASE_URL`, deploy Web lên Firebase Hosting và tạo APK cài thử; không gọi đây là release/nghiệm thu Phase 12. Theo dõi ở `HL-11-06`.
 - [ ] Ghi nhận các yêu cầu nâng cấp feature/UI tiếp theo trên cùng `phase/11`; không checkout branch phase cũ.
 - [ ] Chạy kiểm tra phù hợp sau từng thay đổi nhưng chưa gọi đây là gate nghiệm thu cuối.
 - **Commit ownership:** người dùng tự stage/commit; trợ lý chỉ rà và đổi tên commit khi được yêu cầu rõ. Không push.
@@ -176,6 +178,7 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | CR-007 | 2026-11-20 | Người dùng báo đã tạo Firebase DB, đặt Project ID `hanlearn-7553f` trong `.env` và chưa tạo Web/Android app; yêu cầu tiếp tục Phase 02 | Tách bước local Emulator/bootstrap thành `HL-02-00` để có commit kiểm chứng riêng; `HL-02-01` vẫn yêu cầu tạo/cấu hình app Web/Android và kiểm chứng project thật. Không hạ DoD Auth/đồng bộ. | APPLIED |
 | CR-008 | 2026-11-22 | Người dùng chọn repository PaddlePaddle/PaddleOCR và yêu cầu tự tải/build service | Mở Phase 09; pin PaddleOCR v3.7.0/commit, PaddlePaddle 3.3.1, PP-OCRv6 medium CPU; backend Python sở hữu service/model | APPLIED |
 | CR-009 | 2026-11-29 | Người dùng đổi Phase 11 thành phase nâng cấp feature/UI chéo, dời kiểm thử cuối sang Phase 12; không quay lại branch cũ và người dùng tự commit trong Phase 11 | Dùng duy nhất `phase/11` cho mọi nâng cấp, dời checklist nghiệm thu/release sang `phase/12`, chỉ mở Phase 12 khi được yêu cầu; trợ lý không tự stage/commit/rewrite trong Phase 11 | APPLIED |
+| CR-010 | 2026-11-29 | Người dùng yêu cầu tạo APK và đưa Web lên Hosting nhưng chưa có backend HTTPS công khai | Đóng gói/deploy backend lên Cloud Run trước, sau đó build cả Web/APK với cùng URL HTTPS và deploy Firebase Hosting; đây là bản demo Phase 11, không tự mở Phase 12 hay gắn tag MVP | IN PROGRESS — BLOCKED BY BILLING |
 
 ## 6. Nhật ký tiến độ và nghiệm thu
 
@@ -270,5 +273,6 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-29 | Phase 10 · HL-10-07 | Viết `docs/demo/web-local-acceptance.md`: chuẩn bị `.env`, mở backend bằng `.venv-ocr`, chạy Flutter Web port 3000 với Firebase thật, hướng dẫn từng chức năng và checklist/lỗi thường gặp trước Hosting. Không chạy Phase 11, không deploy. | Commit tài liệu trên `phase/10`, fast-forward cục bộ vào `main`; Phase 11 tiếp tục tạm dừng. Không push. |
 | 2026-11-29 | Phase 11 · CR-009 | Fast-forward `phase/11` tới `main`; đổi Phase 11 thành phase nâng cấp feature/UI, dời nghiệm thu cuối sang Phase 12 và chuyển quyền tạo commit Phase 11 cho người dùng. | Bắt đầu mọi nâng cấp mới trên `phase/11`; ưu tiên corpus OpenCidian. Không stage/commit/push; Phase 12 chưa mở. |
 | 2026-11-29 | Phase 11 · HL-11-01 | Mở rộng OpenCidian SQLite lên 12.000 mục (11.773 có HSK, 227 thiếu HSK), tái tạo review/source manifest, build report và checksum; rebuild hash trùng, backend 54/54 và Flutter 45/45 pass. | Thay đổi để unstaged/uncommitted cho người dùng tự commit. Tiếp tục nhận các yêu cầu nâng cấp Phase 11; không push. |
+| 2026-11-29 | Phase 11 · HL-11-05/06 | Xác nhận Firebase Hosting `hanlearn-7553f.web.app`; thêm cấu hình Hosting SPA và container backend Cloud Run. Google Cloud CLI đăng nhập đúng project nhưng project chưa bật billing và tài khoản hiện tại không thấy billing account khả dụng. | Người dùng bật/liên kết billing cho `hanlearn-7553f`; sau đó deploy backend HTTPS, tạo Gemini secret, build/deploy Web và tạo APK. Không stage/commit/push. |
 
-**Bước tiếp theo:** người dùng xem và tự commit `HL-11-01`; tiếp tục nhận các yêu cầu nâng cấp feature/UI trên `phase/11`. Phase 12 chỉ bắt đầu khi người dùng yêu cầu; không push.
+**Bước tiếp theo:** bật billing cho `hanlearn-7553f`, rồi hoàn thành `HL-11-05` Cloud Run và `HL-11-06` Hosting/APK. Người dùng tự commit các thay đổi Phase 11. Phase 12 chỉ bắt đầu khi người dùng yêu cầu; không push.
