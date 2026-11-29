@@ -1,6 +1,6 @@
 # HanLearn AI — kế hoạch thực thi
 
-> Phiên bản 3.9, cập nhật 2026-11-29 theo CR-001 đến CR-009. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–10 đã đạt DoD cục bộ; Phase 11 là nâng cấp feature/UI đang mở; Phase 12 chỉ bắt đầu theo yêu cầu; không push.
+> Phiên bản 4.0, cập nhật 2026-11-30 theo CR-001 đến CR-012. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–10 đã đạt DoD cục bộ; Phase 11 là nâng cấp feature/UI đang mở; Phase 12 chỉ bắt đầu theo yêu cầu; không push.
 
 ## 1. Mục tiêu và thay đổi thứ tự
 
@@ -179,6 +179,8 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | CR-008 | 2026-11-22 | Người dùng chọn repository PaddlePaddle/PaddleOCR và yêu cầu tự tải/build service | Mở Phase 09; pin PaddleOCR v3.7.0/commit, PaddlePaddle 3.3.1, PP-OCRv6 medium CPU; backend Python sở hữu service/model | APPLIED |
 | CR-009 | 2026-11-29 | Người dùng đổi Phase 11 thành phase nâng cấp feature/UI chéo, dời kiểm thử cuối sang Phase 12; không quay lại branch cũ và người dùng tự commit trong Phase 11 | Dùng duy nhất `phase/11` cho mọi nâng cấp, dời checklist nghiệm thu/release sang `phase/12`, chỉ mở Phase 12 khi được yêu cầu; trợ lý không tự stage/commit/rewrite trong Phase 11 | APPLIED |
 | CR-010 | 2026-11-29 | Người dùng yêu cầu tạo APK và đưa Web lên Hosting nhưng chưa có backend HTTPS công khai | Đóng gói/deploy backend lên Cloud Run trước, sau đó build cả Web/APK với cùng URL HTTPS và deploy Firebase Hosting; đây là bản demo Phase 11, không tự mở Phase 12 hay gắn tag MVP | IN PROGRESS — BLOCKED BY BILLING |
+| CR-011 | 2026-11-29 | Người dùng yêu cầu `.env` không bao giờ bị chuyển vào stash và phải khôi phục nguyên cấu hình | Khôi phục riêng `.env` từ `stash@{2}` với blob khớp tuyệt đối; thêm `.env` vào `.git/info/exclude` để bảo vệ xuyên branch; cấm mọi stash tự động/thủ công chứa secret và yêu cầu kiểm tra trước/sau checkout | APPLIED |
+| CR-012 | 2026-11-30 | Người dùng phát hiện `phase/03` chứa commit Phase 04–10 và yêu cầu sửa | Xác định lỗi do `merge main` fast-forward sai chiều ngày 2026-11-29; đưa local `phase/03` về đúng tip `1a2c0f1`, bỏ upstream remote sai và khóa branch phase đã đóng thành mốc bất biến; không push | APPLIED LOCALLY |
 
 ## 6. Nhật ký tiến độ và nghiệm thu
 
@@ -274,5 +276,6 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-29 | Phase 11 · CR-009 | Fast-forward `phase/11` tới `main`; đổi Phase 11 thành phase nâng cấp feature/UI, dời nghiệm thu cuối sang Phase 12 và chuyển quyền tạo commit Phase 11 cho người dùng. | Bắt đầu mọi nâng cấp mới trên `phase/11`; ưu tiên corpus OpenCidian. Không stage/commit/push; Phase 12 chưa mở. |
 | 2026-11-29 | Phase 11 · HL-11-01 | Mở rộng OpenCidian SQLite lên 12.000 mục (11.773 có HSK, 227 thiếu HSK), tái tạo review/source manifest, build report và checksum; rebuild hash trùng, backend 54/54 và Flutter 45/45 pass. | Thay đổi để unstaged/uncommitted cho người dùng tự commit. Tiếp tục nhận các yêu cầu nâng cấp Phase 11; không push. |
 | 2026-11-29 | Phase 11 · HL-11-05/06 | Xác nhận Firebase Hosting `hanlearn-7553f.web.app`; thêm cấu hình Hosting SPA và container backend Cloud Run. Google Cloud CLI đăng nhập đúng project nhưng project chưa bật billing và tài khoản hiện tại không thấy billing account khả dụng. | Người dùng bật/liên kết billing cho `hanlearn-7553f`; sau đó deploy backend HTTPS, tạo Gemini secret, build/deploy Web và tạo APK. Không stage/commit/push. |
+| 2026-11-30 | Workflow · CR-011/CR-012 | Khôi phục nguyên `.env` từ stash, bảo vệ bằng `.git/info/exclude`; sửa local `phase/03` từ tip Phase 10 `33ca77b` về đúng tip Phase 03 `1a2c0f1`. Kiểm tra không còn commit HL-04+ reachable, parent Phase 04 đầu tiên khớp tip Phase 03 và `.env` không đổi. | Remote `origin/phase/03` vẫn ở tip sai vì quy tắc không push; local đã bỏ upstream để tránh pull tái nhiễm. Người dùng tự commit tài liệu Phase 11. |
 
 **Bước tiếp theo:** bật billing cho `hanlearn-7553f`, rồi hoàn thành `HL-11-05` Cloud Run và `HL-11-06` Hosting/APK. Người dùng tự commit các thay đổi Phase 11. Phase 12 chỉ bắt đầu khi người dùng yêu cầu; không push.
