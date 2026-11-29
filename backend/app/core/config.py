@@ -23,7 +23,7 @@ class Settings(BaseSettings):
         REPO_ROOT / "backend/data/dictionary/hanlearn_dictionary.sqlite3"
     )
     allowed_origins: str = Field(default="http://localhost:3000")
-    ocr_provider: Literal["disabled", "paddleocr"] = "disabled"
+    ocr_provider: Literal["disabled", "paddleocr", "remote"] = "disabled"
     ocr_device: str = "cpu"
     ocr_version: str = "PP-OCRv6"
     ocr_detection_model: str = "PP-OCRv6_medium_det"
@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     ocr_detection_limit_side_len: int = Field(default=960, ge=320, le=4000)
     ocr_enable_mkldnn: bool = False
     ocr_service_url: str | None = None
-    ocr_service_api_key: str | None = None
+    ocr_service_api_key: SecretStr | None = None
     ocr_timeout_seconds: int = Field(default=120, ge=1, le=120)
     max_image_bytes: int = Field(default=8 * 1024 * 1024, ge=1, le=32 * 1024 * 1024)
     max_image_pixels: int = Field(default=20_000_000, ge=1, le=100_000_000)
@@ -88,6 +88,27 @@ class Settings(BaseSettings):
                 raise ValueError("OCR_DETECTION_MODEL must select PP-OCRv6")
             if not self.ocr_recognition_model.startswith("PP-OCRv6_"):
                 raise ValueError("OCR_RECOGNITION_MODEL must select PP-OCRv6")
+        if self.ocr_provider == "remote":
+            if not self.ocr_service_url or not self.ocr_service_api_key:
+                raise ValueError(
+                    "Remote OCR requires OCR_SERVICE_URL and OCR_SERVICE_API_KEY"
+                )
+            parsed_ocr_url = urlsplit(self.ocr_service_url)
+            if (
+                parsed_ocr_url.scheme != "https"
+                or not parsed_ocr_url.hostname
+                or parsed_ocr_url.path not in {"", "/"}
+                or parsed_ocr_url.query
+                or parsed_ocr_url.fragment
+                or parsed_ocr_url.username
+                or parsed_ocr_url.password
+                or parsed_ocr_url.port not in {None, 443}
+            ):
+                raise ValueError("OCR_SERVICE_URL must be a public HTTPS origin")
+            if len(self.ocr_service_api_key.get_secret_value()) < 32:
+                raise ValueError(
+                    "OCR_SERVICE_API_KEY must contain at least 32 characters"
+                )
         if self.ai_provider == "gemini-openai":
             if not self.ai_api_base_url or not self.ai_api_key or not self.ai_model:
                 raise ValueError(

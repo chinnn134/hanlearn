@@ -40,7 +40,8 @@ abstract class ImageSelectionService {
 class ImagePickerSelectionService implements ImageSelectionService {
   ImagePickerSelectionService(this._picker);
 
-  static const maxBytes = 8 * 1024 * 1024;
+  // Leave room for multipart framing under Vercel's default 4.5 MB limit.
+  static const maxBytes = 4 * 1000 * 1000;
   static const maxPixels = 20 * 1000 * 1000;
 
   final ImagePicker _picker;
@@ -53,8 +54,9 @@ class ImagePickerSelectionService implements ImageSelectionService {
         source: source == ImageSelectionSource.camera
             ? ImageSource.camera
             : ImageSource.gallery,
-        maxWidth: 6000,
-        maxHeight: 6000,
+        maxWidth: 1920,
+        maxHeight: 1920,
+        imageQuality: 75,
         requestFullMetadata: false,
       );
     } on PlatformException catch (error) {
@@ -78,7 +80,9 @@ class ImagePickerSelectionService implements ImageSelectionService {
       throw const ImageSelectionException('Tệp ảnh trống hoặc bị hỏng.');
     }
     if (bytes.length > maxBytes) {
-      throw const ImageSelectionException('Ảnh vượt quá giới hạn 8 MiB.');
+      throw const ImageSelectionException(
+        'Ảnh vượt quá 4 MB. Hãy chọn ảnh nhỏ hơn hoặc chuyển sang JPEG.',
+      );
     }
     final mimeType = _detectMimeType(bytes);
     if (mimeType == null) {

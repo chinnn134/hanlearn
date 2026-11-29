@@ -170,4 +170,8 @@ def _quadrilateral(
 def create_ocr_provider(settings: Settings) -> OcrProvider:
     if settings.ocr_provider == "paddleocr":
         return PaddleOcrProvider.load(settings)
+    if settings.ocr_provider == "remote":
+        from backend.app.services.remote_ocr import RemoteOcrProvider
+
+        return RemoteOcrProvider(settings)
     return UnconfiguredOcrProvider()
