@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     ai_api_key: SecretStr | None = None
     ai_model: str | None = None
     ai_timeout_seconds: int = Field(default=30, ge=1, le=120)
+    ai_retry_attempts: int = Field(default=2, ge=1, le=2)
     ai_requests_per_minute: int = Field(default=2, ge=1, le=60)
     ai_requests_per_day: int = Field(default=20, ge=1, le=10_000)
 

@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 
 import pytest
 import requests
@@ -98,6 +99,66 @@ def test_gemini_provider_maps_timeout_and_invalid_output() -> None:
 
     with pytest.raises(AiServiceUnavailable):
         asyncio.run(GeminiAiProvider(settings(), post=invalid).explain(input_item()))
+
+
+def test_gemini_provider_retries_one_transient_failure_without_logging_secrets(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    responses = [FakeResponse({}, status_code=503)]
+    content = json.dumps(
+        {
+            "explanationVi": "Nội dung hợp lệ.",
+            "examples": [{"zh": "学习", "pinyin": "xuéxí", "vi": "học"}],
+            "radicalNoteVi": None,
+        },
+        ensure_ascii=False,
+    )
+    responses.append(FakeResponse({"choices": [{"message": {"content": content}}]}))
+    sleeps: list[float] = []
+
+    def post(*_args: object, **_kwargs: object) -> FakeResponse:
+        return responses.pop(0)
+
+    with caplog.at_level(logging.INFO, logger="backend.app.services.gemini"):
+        result = asyncio.run(
+            GeminiAiProvider(settings(), post=post, sleep=sleeps.append).explain(
+                input_item()
+            )
+        )
+
+    assert result.explanation_vi == "Nội dung hợp lệ."
+    assert sleeps == [0.2]
+    assert "status=503 attempt=1" in caplog.text
+    assert "attempts=2" in caplog.text
+    assert "private-test-key" not in caplog.text
+    assert "private-user" not in caplog.text
+    assert "我学习中文" not in caplog.text
+
+
+def test_gemini_provider_does_not_retry_timeout_or_client_error() -> None:
+    timeout_calls = 0
+
+    def timeout(*_args: object, **_kwargs: object) -> FakeResponse:
+        nonlocal timeout_calls
+        timeout_calls += 1
+        raise requests.Timeout("timeout")
+
+    with pytest.raises(AiServiceTimeout):
+        asyncio.run(GeminiAiProvider(settings(), post=timeout).explain(input_item()))
+    assert timeout_calls == 1
+
+    client_calls = 0
+
+    def client_error(*_args: object, **_kwargs: object) -> FakeResponse:
+        nonlocal client_calls
+        client_calls += 1
+        return FakeResponse({}, status_code=429)
+
+    with pytest.raises(AiServiceUnavailable, match="HTTP 429"):
+        asyncio.run(
+            GeminiAiProvider(settings(), post=client_error).explain(input_item())
+        )
+    assert client_calls == 1
 
 
 def test_ai_provider_factory_is_explicit() -> None:

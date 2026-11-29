@@ -124,7 +124,7 @@ Các số/text trên chỉ minh họa schema, **không phải benchmark**. `conf
 
 ### `POST /api/v1/ai/explain`
 
-Contract Phase 06 đã được hiện thực bằng FastAPI/Pydantic với `AiExplainProvider` có thể thay thế. Adapter mặc định luôn trả `503 SERVICE_NOT_CONFIGURED`; contract test mới inject provider giả. Rate limiter theo UID hiện là in-memory cho một process để khóa hành vi contract; Phase 10 phải thay bằng store dùng chung trước khi chạy nhiều instance. Trạng thái này **không phải AI thật**.
+Contract FastAPI/Pydantic dùng `AiExplainProvider` có thể thay thế. Mặc định `AI_PROVIDER=disabled` trả `503 SERVICE_NOT_CONFIGURED`; cấu hình `gemini-openai` hợp lệ nối provider thật. Rate limiter theo UID hiện là in-memory cho một process; phải thay bằng store dùng chung trước khi chạy nhiều instance.
 
 `application/json` request:
 
@@ -135,7 +135,7 @@ Contract Phase 06 đã được hiện thực bằng FastAPI/Pydantic với `AiE
 }
 ```
 
-`vocabId` bắt buộc và phải trỏ tới mục từ đã xác minh; `contextZh` optional, trim, tối đa **500 ký tự**. Backend lấy Hanzi/Pinyin/nghĩa chuẩn từ corpus theo ID, không tin các field chuẩn nếu client tự gửi. Request được tính quota theo UID đã xác minh. Quota ban đầu thiết kế: **tối đa 2 request/phút và 20 request/ngày/UID**; cấu hình ở backend, điều chỉnh khi Phase 10 chốt chi phí/provider bằng ADR + cập nhật test. Giới hạn độ dài output được validate trong Pydantic (giải thích ≤ 1000 ký tự; tối đa 3 ví dụ).
+`vocabId` bắt buộc và phải trỏ tới mục từ đã xác minh; `contextZh` optional, trim, tối đa **500 ký tự**. Backend lấy Hanzi/Pinyin/nghĩa chuẩn từ corpus theo ID, không tin các field chuẩn nếu client tự gửi. Quota hiện hành: **tối đa 2 request/phút và 20 request/24 giờ/UID**; `429` kèm `Retry-After`. Giới hạn output được validate trong Pydantic (giải thích ≤ 1000 ký tự; 1–3 ví dụ). Provider chỉ retry một lần với network/5xx; timeout và 429 không retry.
 
 `200`:
 
@@ -153,7 +153,7 @@ Contract Phase 06 đã được hiện thực bằng FastAPI/Pydantic với `AiE
 }
 ```
 
-Đây là **hình dạng response, không phải output model đã kiểm chứng**. `radicalNoteVi` null khi không có căn cứ phân tích bộ thủ. Backend validate schema, độ dài và so với dữ liệu chuẩn khi khả thi; nếu output không đạt, trả lỗi/fallback. Client giữ từ điển trên màn và gắn nhãn nội dung AI; không ghi đè nghĩa/Pinyin chuẩn. Key chỉ nằm server-side.
+`radicalNoteVi` null khi không có căn cứ phân tích bộ thủ. Backend validate schema và độ dài; nếu output không đạt, trả lỗi để client giữ từ điển trên màn. Nội dung AI được gắn nhãn và không ghi đè nghĩa/Pinyin chuẩn. Key chỉ nằm server-side. Provider/route thật đã vượt smoke gate ở HL-10-02; reliability gate nằm tại `docs/testing/ai-reliability-gate.md`.
 
 ## 6. Error envelope
 
