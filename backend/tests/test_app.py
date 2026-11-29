@@ -57,6 +57,25 @@ def test_cors_allows_only_configured_web_origin() -> None:
         {"ocr_provider": "paddleocr", "ocr_detection_model": "unknown"},
         {"ocr_provider": "paddleocr", "ocr_recognition_model": "unknown"},
         {"ocr_timeout_seconds": 121},
+        {"ai_provider": "gemini-openai"},
+        {
+            "ai_provider": "gemini-openai",
+            "ai_api_base_url": "http://generativelanguage.googleapis.com/v1beta/openai",
+            "ai_api_key": "test-key",
+            "ai_model": "gemini-3.8-flash",
+        },
+        {
+            "ai_provider": "gemini-openai",
+            "ai_api_base_url": "https://untrusted.example/v1beta/openai",
+            "ai_api_key": "test-key",
+            "ai_model": "gemini-3.8-flash",
+        },
+        {
+            "ai_provider": "gemini-openai",
+            "ai_api_base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+            "ai_api_key": "test-key",
+            "ai_model": "unknown",
+        },
     ],
 )
 def test_unsafe_configuration_is_rejected(overrides: dict[str, object]) -> None:
@@ -87,3 +106,18 @@ def test_paddleocr_baseline_resolves_cache_and_models() -> None:
     assert settings.ocr_recognition_model == "PP-OCRv6_medium_rec"
     assert settings.ocr_timeout_seconds == 120
     assert settings.ocr_enable_mkldnn is False
+
+
+def test_gemini_configuration_uses_secret_and_official_endpoint() -> None:
+    settings = Settings(
+        _env_file=None,
+        ai_provider="gemini-openai",
+        ai_api_base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+        ai_api_key="private-test-key",
+        ai_model="gemini-3.8-flash",
+    )
+
+    assert settings.ai_api_key is not None
+    assert settings.ai_api_key.get_secret_value() == "private-test-key"
+    assert "private-test-key" not in repr(settings)
+    assert settings.ai_timeout_seconds == 30

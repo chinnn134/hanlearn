@@ -1,6 +1,6 @@
 # HanLearn AI — kế hoạch thực thi
 
-> Phiên bản 3.0, cập nhật 2026-11-23 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–09 đã đạt DoD cục bộ; không push.
+> Phiên bản 3.1, cập nhật 2026-11-28 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–09 đã đạt DoD cục bộ; Phase 10 đang triển khai; không push.
 
 ## 1. Mục tiêu và thay đổi thứ tự
 
@@ -33,7 +33,7 @@ Sản phẩm cuối: đăng nhập → chụp/tải ảnh chữ Hán giản th�
 | 07 | Kiểm thử core, bảo mật | 01–06 | E2E nhập tay, Rules, Web/Android | DONE |
 | 08 | Build và demo bản core | 07 | Web/APK core, hướng dẫn chạy và giới hạn | DONE |
 | 09 | **Tích hợp OCR thật** | 06, 08; PaddleOCR đã chọn | Ảnh → OCR → sửa → tra/lưu; CER/latency | DONE |
-| 10 | **Tích hợp AI API thật** | 03, 08; key/service sẵn | Giải thích, validation/quota/fallback/rubric | NOT STARTED |
+| 10 | **Tích hợp AI API thật** | 03, 08; key/service sẵn | Giải thích, validation/quota/fallback/rubric | IN PROGRESS |
 | 11 | Nghiệm thu cuối, báo cáo, release | 09, 10 | E2E đầy đủ, thực nghiệm, hồ sơ bảo vệ | NOT STARTED |
 
 Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 11 kiểm thử và phát hành sau tích hợp. Có thể đổi thứ tự 09/10 bằng quyết định ghi vào nhật ký nếu service AI sẵn trước. Các số phase trong tài liệu nguồn là lộ trình cũ. Mốc M1 hết 03: nhập tay/tra/lưu; M2 hết 05: học và tiến độ; M3 hết 08: bản core chạy; M4 hết 11: MVP có OCR/AI thật.
@@ -134,7 +134,7 @@ Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 
 
 ### Phase 10 — AI API thật
 
-- [ ] Chọn API provider/model, quota/chi phí; key chỉ trong backend environment/secret store.
+- [x] Chọn Gemini Developer API OpenAI-compatible, model `gemini-3.8-flash`; khóa endpoint chính thức, giá ngày 2026-11-28, quota app 2/phút và 20/ngày/UID. Key đã chuyển khỏi `.env.example` sang `.env` bị ignore và Settings dùng `SecretStr`. `GET /models` thật pass; chat smoke timeout nên inference chưa được nhận đạt. Bằng chứng: `HL-10-01`, `docs/architecture/gemini-service-decision.md`.
 - [ ] Hiện thực `AiExplainProvider`/API explain; prompt tiếng Việt, ví dụ Trung/Pinyin/dịch, bộ thủ chỉ khi có căn cứ.
 - [ ] Structured JSON/Pydantic, validation theo từ điển khi khả thi, giới hạn độ dài, timeout/retry/rate limit/quota và log an toàn.
 - [ ] UI gắn nhãn AI, fallback về từ điển khi lỗi; không ghi đè dữ liệu xác minh.
@@ -249,5 +249,6 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-23 | Phase 09 · HL-09-05 | Viết runner/evaluator CER có raw predictions, image hash, provider version, S/D/I, normalize `nfc-whitespace-v1`, failure và latency theo split/condition. Chạy thật PaddleOCR trên 200/200 ảnh: raw/normalized CER 0, failure 0%, median 6.476,5 ms, p95 7.623,1 ms; artifact tái lập và unit/lint pass. Báo cáo khóa rõ đây là ceiling effect synthetic, chưa chứng minh ảnh camera. | Commit HL-09-05; tiếp tục HL-09-06 chỉ thử preprocessing trên dev, không tune test. Không push. |
 | 2026-11-23 | Phase 09 · HL-09-06 | Thêm OpenCV `gray-clahe` tái lập và evaluator lọc split; chạy đủ 160 dev, không dùng test. CLAHE giữ CER 0/failure 0%, median inference 3.990,0 ms (-37,64%), p95 5.183,85 ms (-32,09%); overhead median 5,173 ms. Do thiếu ảnh camera và baseline đã ceiling, quyết định không bật mặc định. | Commit HL-09-06; tiếp tục HL-09-07 test tích hợp/gate Phase 09. Không push. |
 | 2026-11-23 | Phase 09 · HL-09-07 | Real FastAPI/PaddleOCR gate đủ 5 condition 5/5 HTTP 200/edit error 0; corrupt 422, unsupported 415. Flutter network error/retry được khóa; format/analyze + 39/39 tests, Web release và Android debug build/install/launch pass. Backend Ruff + 41/41 pytest + pip check pass; metrics/dataset artifact đối chiếu. | Phase 09 đạt DoD; commit issue, fast-forward vào `main` cục bộ rồi mở Phase 10 khi có quyết định provider/key. Không push. |
+| 2026-11-28 | Phase 10 · HL-10-01 | Xác nhận key Gemini thật qua `GET /models` (65 model), khóa endpoint OpenAI-compatible và `gemini-3.8-flash`; chuyển secret đặt nhầm khỏi `.env.example` sang `.env` ignored. Settings thêm cổng `AI_PROVIDER=gemini-openai`, `SecretStr`, allowlist HTTPS host/path/model; ghi giá/quota nguồn chính thức. Hai chat smoke tối thiểu timeout 90 giây nên chưa nhận inference pass. | Commit HL-10-01; tiếp tục HL-10-02 provider thật với structured output, reasoning low và timeout có kiểm soát. Không push. |
 
-**Bước tiếp theo:** commit HL-09-07, fast-forward Phase 09 vào `main` cục bộ; mở Phase 10 và chốt AI API provider/model/quota/key mà không đưa secret vào Git. Không push.
+**Bước tiếp theo:** hiện thực và test `GeminiAiProvider` gọi API thật ở `HL-10-02`; không đưa key/prompt nhạy cảm vào log và không push.
