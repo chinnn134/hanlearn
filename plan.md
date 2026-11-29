@@ -1,6 +1,6 @@
 # HanLearn AI — kế hoạch thực thi
 
-> Phiên bản 3.6, cập nhật 2026-11-28 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–10 đã đạt DoD cục bộ; không push.
+> Phiên bản 3.7, cập nhật 2026-11-28 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–10 đã đạt DoD cục bộ; không push.
 
 ## 1. Mục tiêu và thay đổi thứ tự
 
@@ -139,6 +139,7 @@ Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 
 - [x] Structured JSON/Pydantic, corpus canonical server-side, giới hạn độ dài, timeout, một retry có giới hạn cho network/5xx, rate limit/quota theo UID với `Retry-After` và log metadata an toàn. Bằng chứng: `HL-10-03`, `docs/testing/ai-reliability-gate.md`.
 - [x] AI Explanation card trên Flutter Web/Android gắn nhãn AI, chỉ gọi theo thao tác người dùng, hiển thị provider version và fallback giữ nguyên từ điển khi lỗi/quota/schema; Web release và Android APK install/launch pass. Bằng chứng: `HL-10-04`, `docs/testing/phase-10-ai-ui-gate.md`.
 - [x] Đánh giá 30 mẫu thật theo rubric nghĩa/Pinyin/ví dụ/ngữ cảnh/tự nhiên/an toàn canonical: 30/30 schema success, 27/30 đạt, 3 lỗi nghiêm trọng được công bố; không dùng Gemini tự chấm và ghi rõ chưa phải review chuyên gia độc lập. Bằng chứng: `HL-10-05`, `docs/testing/ai-rubric-report.md`.
+- [x] Chạy gate tổng hợp key/schema/quota/retry/fallback/log, full backend/Flutter, Web release và Android APK install/launch; secret scan 0 match ngoài `.env`. Bằng chứng: `HL-10-06`, `docs/testing/phase-10-gate.md`.
 - **DoD: ĐẠT cục bộ.** API/provider thật, secret boundary, quota/retry/fallback, Web/Android UI và rubric 30 mẫu đều có bằng chứng. Tỷ lệ lỗi rubric 10% là giới hạn đã công bố, không được trình bày thành AI luôn đúng.
 
 ### Phase 11 — Nghiệm thu cuối
@@ -254,5 +255,6 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-28 | Phase 10 · HL-10-03 | Khóa retry tối đa 2 attempts cho network/5xx, không retry timeout/429; thêm quota rolling 24 giờ theo UID, `Retry-After`, test log không chứa key/UID/context và smoke thật 1439 ms/2 ví dụ. Limiter vẫn chỉ dành cho một process. | Commit issue; tiếp tục HL-10-04 UI/fallback Web và Android. Không push. |
 | 2026-11-28 | Phase 10 · HL-10-04 | Thêm Flutter AI repository + card có nhãn, provider version, refresh 401 và fallback cho network/timeout/quota/schema. Sửa overflow màn hẹp do test phát hiện. Analyze + 44/44 tests, Web release build, Android APK build/cài/launch API 35 pass; artifact hash đã ghi. | Commit issue; tiếp tục HL-10-05 rubric 30–50 mẫu. Không push. |
 | 2026-11-28 | Phase 10 · HL-10-05 | Chạy 30 headword phân bố toàn corpus qua Gemini thật, 30/30 schema pass; review từng dòng không dùng Gemini tự chấm: 27/30 đạt, lỗi nghiêm trọng ở `一`, `没关系`, `累 (léi)`. Median 1639,5 ms, p95 2024 ms; lưu raw/metadata/rubric và giới hạn review chưa độc lập. | Commit issue, Phase 10 đạt DoD; fast-forward `main` cục bộ rồi mở `phase/11`. Không push. |
+| 2026-11-28 | Phase 10 · HL-10-06 | Đối chiếu gate tích hợp cuối: provider/route thật, secret scan, schema, quota/retry/fallback/log, 53 backend/evaluation tests, 44 Flutter tests, Web release và Android APK install/launch đều pass; giữ giới hạn limiter một process và rubric 10% lỗi. | Commit issue đóng Phase 10; fast-forward `main` và `phase/11` cục bộ. Không push. |
 
 **Bước tiếp theo:** fast-forward Phase 10 vào `main` cục bộ, mở `phase/11` và thực hiện nghiệm thu cuối theo từng issue; không push.
