@@ -1,6 +1,6 @@
 # HanLearn AI — danh sách GitHub Issues cho Kanban
 
-> Phiên bản 3.8 · Nguồn: `plan.md` v2.7 · Phase 00–08 đã đạt DoD; Phase 09 đang triển khai; không push.
+> Phiên bản 3.9 · Nguồn: `plan.md` v2.8 · Phase 00–08 đã đạt DoD; Phase 09 đang triển khai; không push.
 > Thứ tự: **core Phase 00–08 → OCR thật Phase 09 → AI API thật Phase 10 → nghiệm thu Phase 11**.
 > Kiến trúc cố định: **Flutter Web + Flutter Android từ một codebase, backend Python/FastAPI**. Không `git push` nếu người dùng chưa yêu cầu.
 
@@ -13,7 +13,7 @@
 - Ước lượng là **ngày công tham khảo cho solo developer**, có thể sửa theo thực tế. Nếu một hàng vượt 2 ngày, tách issue con trước khi bắt đầu, giữ liên kết với mã gốc.
 - Trợ lý tự tạo branch cục bộ `phase/xx` khi mở phase và tự tạo commit sau mỗi issue hoàn thành; người dùng không cần thao tác Git hộ. Mỗi hàng `HL-xx-yy` tương ứng **đúng một commit mới** trên branch cùng phase; subject chứa `[HL-xx-yy]`. Gộp code, test và tài liệu của issue vào commit đó. Chỉ sau khi cả phase đạt DoD mới fast-forward `main` cục bộ; không push.
 
-**Tiến độ cục bộ:** Phase 00–08 đã tích hợp `main`. Trên `phase/09`, `HL-09-01` DONE (`b29eb14`), `HL-09-02` DONE (`2ba7b59`), `HL-09-03` DONE (`c25cf64`); `HL-09-04` DONE với 200 ảnh/split/ground truth/hash đã kiểm. Chưa tạo GitHub Issues online, chưa push.
+**Tiến độ cục bộ:** Phase 00–08 đã tích hợp `main`. Trên `phase/09`, `HL-09-01` DONE (`b29eb14`), `HL-09-02` DONE (`2ba7b59`), `HL-09-03` DONE (`c25cf64`), `HL-09-04` DONE (`d060013`), `HL-09-05` DONE. Chưa tạo GitHub Issues online, chưa push.
 
 Quy trình Git mẫu: từ `main` đã có phase trước, tạo `git switch -c phase/00`; hoàn thành HL-00-01 rồi commit `docs(requirements): write PRD [HL-00-01]`. Sau khi tất cả issue Phase 00 và DoD đạt, chuyển về `main`, chạy `git merge --ff-only phase/00`, rồi mới tạo `phase/01`. Lặp lại đến Phase 11. Nếu fast-forward không thực hiện được, kiểm tra và xử lý lịch sử branch trước; không ép merge hoặc push.
 
@@ -167,8 +167,8 @@ Milestone `Phase-09`; label chung `phase-09`, `ocr`. **DoD:** ảnh → OCR serv
 | HL-09-01 · DONE | Chốt OCR service thực tế và cấu hình | HL-08-04 | 1 | PaddleOCR v3.7.0/commit, PaddlePaddle 3.3.1, PaddleX 3.7.2, PP-OCRv6 medium CPU, contract/giới hạn/license/model hashes và môi trường tái lập đã khóa; import/pip check/pipeline init thật pass. |
 | HL-09-02 · DONE | Hiện thực Python OcrProvider và OCR API | HL-09-01, HL-06-04 | 2 | Singleton model, ảnh hợp lệ/lỗi/oversize/empty/timeout/queue xử lý đúng; 41 tests và real route smoke pass, oneDNN bug bị chặn. Commit `2ba7b59`. |
 | HL-09-03 · DONE | Nối Flutter Web/Android với OCR thật và Result/Edit | HL-09-02 | 2 | Web: ảnh → 25 vùng OCR → confidence → sửa `学习` → xác nhận → tra/lưu pass. Android AVD: Photo Picker → 25 vùng OCR thật pass. Không lưu ảnh lâu dài; 37/37 tests và hai build pass. Commit `c25cf64`. |
-| HL-09-04 · DONE | Tạo manifest/ground truth và cố định dev/test | HL-09-01 | 2 | `hanlearn-synthetic-v1`: 200 ảnh, 160 dev/40 test, 5 nhóm cân bằng, nguồn/quyền/font/hash/ground truth đầy đủ; generator deterministic và validator pass; giới hạn chưa có ảnh camera được công bố. |
-| HL-09-05 | Viết pipeline đánh giá CER/latency/failure | HL-09-04, HL-09-02 | 2 | Normalize trước đo; CER=(S+D+I)/N, raw predictions, latency, service/model version, lệnh tái chạy. |
+| HL-09-04 · DONE | Tạo manifest/ground truth và cố định dev/test | HL-09-01 | 2 | `hanlearn-synthetic-v1`: 200 ảnh, 160 dev/40 test, 5 nhóm cân bằng, nguồn/quyền/font/hash/ground truth đầy đủ; generator deterministic và validator pass; giới hạn chưa có ảnh camera được công bố. Commit `d060013`. |
+| HL-09-05 · DONE | Viết pipeline đánh giá CER/latency/failure | HL-09-04, HL-09-02 | 2 | 200/200 success; raw/normalized CER 0, failure 0%, median 6.476,5 ms, p95 7.623,1 ms. Raw predictions/model version/image hash, S/D/I, metrics theo split/condition và lệnh tái chạy đã lưu; báo cáo cảnh báo ceiling effect synthetic. |
 | HL-09-06 | So sánh ảnh gốc và xử lý ảnh khi khả thi | HL-09-05 | 1.5 | Thử OpenCV khi điều khiển pipeline; service hộp đen thì ghi giới hạn/phép thử thực tế. |
 | HL-09-07 | Test OCR tích hợp và đóng DoD Phase 09 | HL-09-03, HL-09-05, HL-09-06 | 2 | Web/Android ảnh tốt/xấu/lỗi mạng pass; metrics/bằng chứng thật, không dùng mock làm kết luận. |
 
