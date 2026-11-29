@@ -96,6 +96,7 @@ def evaluate(
     ground_truth_path: Path,
     predictions_path: Path,
     output_dir: Path,
+    split: str = "all",
 ) -> dict[str, Any]:
     manifest = _load_csv(manifest_path, "image_id")
     truth = _load_csv(ground_truth_path, "image_id")
@@ -109,7 +110,12 @@ def evaluate(
     output_dir.mkdir(parents=True, exist_ok=True)
     result_rows: list[dict[str, Any]] = []
     aggregates: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for image_id, item in manifest.items():
+    selected_manifest = {
+        image_id: item
+        for image_id, item in manifest.items()
+        if split == "all" or item["split"] == split
+    }
+    for image_id, item in selected_manifest.items():
         expected = truth[image_id]["ground_truth_raw"]
         prediction = predictions.get(image_id)
         if prediction is not None and prediction.get("image_sha256") != item["sha256"]:
@@ -204,6 +210,7 @@ def evaluate(
         writer.writerows(result_rows)
     summary = {
         "normalization_version": NORMALIZATION_VERSION,
+        "evaluated_split": split,
         "prediction_file": predictions_path.as_posix(),
         "prediction_sha256": hashlib.sha256(predictions_path.read_bytes()).hexdigest(),
         "provider_versions": sorted(
@@ -230,8 +237,15 @@ def main() -> None:
     )
     parser.add_argument("--predictions", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--split", choices=("dev", "test", "all"), default="all")
     args = parser.parse_args()
-    summary = evaluate(args.manifest, args.ground_truth, args.predictions, args.output)
+    summary = evaluate(
+        args.manifest,
+        args.ground_truth,
+        args.predictions,
+        args.output,
+        split=args.split,
+    )
     print(json.dumps(summary["groups"]["all"], ensure_ascii=False, indent=2))
 
 

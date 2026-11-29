@@ -40,3 +40,5 @@ Tập camera thật vẫn còn thiếu và phải được thu với giấy phé
 ```
 
 `--resume` chỉ bỏ qua `image_id` đã có trong JSONL; evaluator từ chối ID trùng/lạ và image hash không khớp manifest. Kết quả baseline thật được ghi tại `docs/testing/ocr-experiment-report.md`.
+
+Thử nghiệm preprocessing chỉ dùng `--split dev --preprocess gray-clahe`; test split không được dùng để chọn biến thể. Kết quả và quyết định giữ preprocessing tắt mặc định nằm tại `docs/testing/ocr-preprocessing-experiment.md`.
