@@ -62,12 +62,14 @@ class SettingsPage extends ConsumerWidget {
                   detail: 'PaddleOCR chạy ở backend khi OCR_PROVIDER=paddleocr; ảnh chỉ gửi khi bấm Nhận dạng.',
                   ready: _apiBaseUrl.isNotEmpty,
                 ),
-                const _StatusTile(
+                _StatusTile(
                   icon: Icons.auto_awesome_outlined,
                   title: 'AI giải thích',
-                  status: 'Chưa tích hợp',
-                  detail: 'API key chỉ được cấu hình ở backend trong Phase 10.',
-                  ready: false,
+                  status: _apiBaseUrl.isEmpty
+                      ? 'Chưa cấu hình backend'
+                      : 'Qua backend',
+                  detail: 'Gemini chỉ được gọi khi người dùng bấm tạo giải thích; API key chỉ tồn tại ở backend.',
+                  ready: _apiBaseUrl.isNotEmpty,
                 ),
               ],
             ),
