@@ -1,6 +1,6 @@
 # HanLearn AI — kế hoạch thực thi
 
-> Phiên bản 3.7, cập nhật 2026-11-28 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–10 đã đạt DoD cục bộ; không push.
+> Phiên bản 3.8, cập nhật 2026-11-29 theo CR-001 đến CR-008; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–10 đã đạt DoD cục bộ; Phase 11 đang tạm dừng theo yêu cầu; không push.
 
 ## 1. Mục tiêu và thay đổi thứ tự
 
@@ -33,8 +33,8 @@ Sản phẩm cuối: đăng nhập → chụp/tải ảnh chữ Hán giản th�
 | 07 | Kiểm thử core, bảo mật | 01–06 | E2E nhập tay, Rules, Web/Android | DONE |
 | 08 | Build và demo bản core | 07 | Web/APK core, hướng dẫn chạy và giới hạn | DONE |
 | 09 | **Tích hợp OCR thật** | 06, 08; PaddleOCR đã chọn | Ảnh → OCR → sửa → tra/lưu; CER/latency | DONE |
-| 10 | **Tích hợp AI API thật** | 03, 08; key/service sẵn | Giải thích, validation/quota/fallback/rubric | IN PROGRESS |
-| 11 | Nghiệm thu cuối, báo cáo, release | 09, 10 | E2E đầy đủ, thực nghiệm, hồ sơ bảo vệ | NOT STARTED |
+| 10 | **Tích hợp AI API thật** | 03, 08; key/service sẵn | Giải thích, validation/quota/fallback/rubric, hướng dẫn nghiệm thu Web local | DONE |
+| 11 | Nghiệm thu cuối, báo cáo, release | 09, 10 | E2E đầy đủ, thực nghiệm, hồ sơ bảo vệ | PAUSED BY USER |
 
 Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 11 kiểm thử và phát hành sau tích hợp. Có thể đổi thứ tự 09/10 bằng quyết định ghi vào nhật ký nếu service AI sẵn trước. Các số phase trong tài liệu nguồn là lộ trình cũ. Mốc M1 hết 03: nhập tay/tra/lưu; M2 hết 05: học và tiến độ; M3 hết 08: bản core chạy; M4 hết 11: MVP có OCR/AI thật.
 
@@ -140,6 +140,7 @@ Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 
 - [x] AI Explanation card trên Flutter Web/Android gắn nhãn AI, chỉ gọi theo thao tác người dùng, hiển thị provider version và fallback giữ nguyên từ điển khi lỗi/quota/schema; Web release và Android APK install/launch pass. Bằng chứng: `HL-10-04`, `docs/testing/phase-10-ai-ui-gate.md`.
 - [x] Đánh giá 30 mẫu thật theo rubric nghĩa/Pinyin/ví dụ/ngữ cảnh/tự nhiên/an toàn canonical: 30/30 schema success, 27/30 đạt, 3 lỗi nghiêm trọng được công bố; không dùng Gemini tự chấm và ghi rõ chưa phải review chuyên gia độc lập. Bằng chứng: `HL-10-05`, `docs/testing/ai-rubric-report.md`.
 - [x] Chạy gate tổng hợp key/schema/quota/retry/fallback/log, full backend/Flutter, Web release và Android APK install/launch; secret scan 0 match ngoài `.env`. Bằng chứng: `HL-10-06`, `docs/testing/phase-10-gate.md`.
+- [x] Viết hướng dẫn mở Web local với Firebase thật, backend Python/PaddleOCR/Gemini và checklist sử dụng/nghiệm thu trước Firebase Hosting. Bằng chứng: `HL-10-07`, `docs/demo/web-local-acceptance.md`.
 - **DoD: ĐẠT cục bộ.** API/provider thật, secret boundary, quota/retry/fallback, Web/Android UI và rubric 30 mẫu đều có bằng chứng. Tỷ lệ lỗi rubric 10% là giới hạn đã công bố, không được trình bày thành AI luôn đúng.
 
 ### Phase 11 — Nghiệm thu cuối
@@ -256,5 +257,6 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-28 | Phase 10 · HL-10-04 | Thêm Flutter AI repository + card có nhãn, provider version, refresh 401 và fallback cho network/timeout/quota/schema. Sửa overflow màn hẹp do test phát hiện. Analyze + 44/44 tests, Web release build, Android APK build/cài/launch API 35 pass; artifact hash đã ghi. | Commit issue; tiếp tục HL-10-05 rubric 30–50 mẫu. Không push. |
 | 2026-11-28 | Phase 10 · HL-10-05 | Chạy 30 headword phân bố toàn corpus qua Gemini thật, 30/30 schema pass; review từng dòng không dùng Gemini tự chấm: 27/30 đạt, lỗi nghiêm trọng ở `一`, `没关系`, `累 (léi)`. Median 1639,5 ms, p95 2024 ms; lưu raw/metadata/rubric và giới hạn review chưa độc lập. | Commit issue, Phase 10 đạt DoD; fast-forward `main` cục bộ rồi mở `phase/11`. Không push. |
 | 2026-11-28 | Phase 10 · HL-10-06 | Đối chiếu gate tích hợp cuối: provider/route thật, secret scan, schema, quota/retry/fallback/log, 53 backend/evaluation tests, 44 Flutter tests, Web release và Android APK install/launch đều pass; giữ giới hạn limiter một process và rubric 10% lỗi. | Commit issue đóng Phase 10; fast-forward `main` và `phase/11` cục bộ. Không push. |
+| 2026-11-29 | Phase 10 · HL-10-07 | Viết `docs/demo/web-local-acceptance.md`: chuẩn bị `.env`, mở backend bằng `.venv-ocr`, chạy Flutter Web port 3000 với Firebase thật, hướng dẫn từng chức năng và checklist/lỗi thường gặp trước Hosting. Không chạy Phase 11, không deploy. | Commit tài liệu trên `phase/10`, fast-forward cục bộ vào `main`; Phase 11 tiếp tục tạm dừng. Không push. |
 
-**Bước tiếp theo:** fast-forward Phase 10 vào `main` cục bộ, mở `phase/11` và thực hiện nghiệm thu cuối theo từng issue; không push.
+**Bước tiếp theo:** người dùng chạy checklist nghiệm thu Web local trong `docs/demo/web-local-acceptance.md`. Chỉ tiếp tục Phase 11 hoặc deploy Hosting khi người dùng yêu cầu; không push.
