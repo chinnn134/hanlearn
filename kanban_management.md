@@ -1,6 +1,6 @@
 # HanLearn AI — danh sách GitHub Issues cho Kanban
 
-> Phiên bản 3.5 · Nguồn: `plan.md` v2.4 · Phase 00–08 đã đạt DoD; không push.
+> Phiên bản 3.6 · Nguồn: `plan.md` v2.5 · Phase 00–08 đã đạt DoD; Phase 09 đang triển khai; không push.
 > Thứ tự: **core Phase 00–08 → OCR thật Phase 09 → AI API thật Phase 10 → nghiệm thu Phase 11**.
 > Kiến trúc cố định: **Flutter Web + Flutter Android từ một codebase, backend Python/FastAPI**. Không `git push` nếu người dùng chưa yêu cầu.
 
@@ -13,7 +13,7 @@
 - Ước lượng là **ngày công tham khảo cho solo developer**, có thể sửa theo thực tế. Nếu một hàng vượt 2 ngày, tách issue con trước khi bắt đầu, giữ liên kết với mã gốc.
 - Trợ lý tự tạo branch cục bộ `phase/xx` khi mở phase và tự tạo commit sau mỗi issue hoàn thành; người dùng không cần thao tác Git hộ. Mỗi hàng `HL-xx-yy` tương ứng **đúng một commit mới** trên branch cùng phase; subject chứa `[HL-xx-yy]`. Gộp code, test và tài liệu của issue vào commit đó. Chỉ sau khi cả phase đạt DoD mới fast-forward `main` cục bộ; không push.
 
-**Tiến độ cục bộ:** Phase 00–08 đã hoàn thành cục bộ. `HL-08-01` DONE (`318d970`), `HL-08-02` DONE (`d70eb29`), `HL-08-03` DONE (`300c27d`), `HL-08-04` DONE sau gate/commit cục bộ. Phase 09 `BLOCKED` tại `HL-09-01` vì chưa có OCR service thật; chưa tạo branch `phase/09`. Chưa tạo GitHub Issues online, chưa push.
+**Tiến độ cục bộ:** Phase 00–08 đã tích hợp `main`. Trên `phase/09`, `HL-09-01` đã pin PaddleOCR v3.7.0/PP-OCRv6 medium, cài dependency lock và khởi tạo hai model CPU thật; chờ commit cục bộ. Chưa tạo GitHub Issues online, chưa push.
 
 Quy trình Git mẫu: từ `main` đã có phase trước, tạo `git switch -c phase/00`; hoàn thành HL-00-01 rồi commit `docs(requirements): write PRD [HL-00-01]`. Sau khi tất cả issue Phase 00 và DoD đạt, chuyển về `main`, chạy `git merge --ff-only phase/00`, rồi mới tạo `phase/01`. Lặp lại đến Phase 11. Nếu fast-forward không thực hiện được, kiểm tra và xử lý lịch sử branch trước; không ép merge hoặc push.
 
@@ -164,7 +164,7 @@ Milestone `Phase-09`; label chung `phase-09`, `ocr`. **DoD:** ảnh → OCR serv
 
 | ID | Tiêu đề issue | Phụ thuộc | Ước lượng | Tiêu chí xong / bằng chứng |
 |---|---|---|---:|---|
-| HL-09-01 · BLOCKED | Chốt OCR service thực tế và cấu hình | HL-08-04 | 1 | Endpoint/auth/response/giới hạn được xác nhận; nếu nội bộ thì PaddleOCR model/version/máy được khóa. Chưa có service/model thực tế nên chưa mở branch Phase 09. |
+| HL-09-01 · PASS, chờ commit | Chốt OCR service thực tế và cấu hình | HL-08-04 | 1 | PaddleOCR v3.7.0/commit, PaddlePaddle 3.3.1, PaddleX 3.7.2, PP-OCRv6 medium CPU, contract/giới hạn/license/model hashes và môi trường tái lập đã khóa; import/pip check/pipeline init thật pass. |
 | HL-09-02 | Hiện thực Python OcrProvider và OCR API | HL-09-01, HL-06-04 | 2 | Ảnh hợp lệ/lỗi/oversize/empty/timeout xử lý đúng; model không reload mỗi request nếu nội bộ. |
 | HL-09-03 | Nối Flutter Web/Android với OCR thật và Result/Edit | HL-09-02 | 2 | Ảnh → OCR → confidence → sửa → xác nhận → tra/lưu trên cả hai target; không lưu ảnh lâu dài mặc định. |
 | HL-09-04 | Tạo manifest/ground truth và cố định dev/test | HL-09-01 | 2 | Ảnh có nguồn/quyền dùng, metadata và ground truth; mục tiêu 200–300 nếu khả thi, công bố cỡ mẫu thật. |
