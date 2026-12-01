@@ -24,6 +24,7 @@ class _FlashcardPageState extends ConsumerState<FlashcardPage> {
   var _index = 0;
   var _showAnswer = false;
   var _saving = false;
+  var _reviewingUnknownOnly = false;
 
   @override
   void initState() {
@@ -37,6 +38,7 @@ class _FlashcardPageState extends ConsumerState<FlashcardPage> {
       _error = null;
       _index = 0;
       _showAnswer = false;
+      _reviewingUnknownOnly = false;
       _sessionRatings.clear();
     });
     try {
@@ -75,6 +77,17 @@ class _FlashcardPageState extends ConsumerState<FlashcardPage> {
     setState(() {
       _index = (_index + offset).clamp(0, cards.length - 1);
       _showAnswer = false;
+    });
+  }
+
+  void _startUnknownSession(List<DictionaryDetail> unknownCards) {
+    if (unknownCards.isEmpty) return;
+    setState(() {
+      _cards = unknownCards;
+      _index = 0;
+      _showAnswer = false;
+      _reviewingUnknownOnly = true;
+      _sessionRatings.clear();
     });
   }
 
@@ -148,6 +161,10 @@ class _FlashcardPageState extends ConsumerState<FlashcardPage> {
   Widget _buildSession(BuildContext context, List<DictionaryDetail> cards) {
     final detail = cards[_index];
     final completed = _sessionRatings.length == cards.length;
+    final unknownCards = cards
+        .where((card) => _sessionRatings[card.item.vocabId] == false)
+        .toList(growable: false);
+    final knownCount = _sessionRatings.values.where((known) => known).length;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return SafeArea(
@@ -157,26 +174,56 @@ class _FlashcardPageState extends ConsumerState<FlashcardPage> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      'Thẻ ${_index + 1}/${cards.length}',
-                      style: textTheme.labelLarge?.copyWith(
-                        color: colorScheme.primary,
-                        fontWeight: FontWeight.w700,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          'Thẻ ${_index + 1}/${cards.length}',
+                          style: textTheme.labelLarge?.copyWith(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
-                    ),
+                      if (_reviewingUnknownOnly) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colorScheme.secondary.withValues(
+                              alpha: 0.12,
+                            ),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            'Từ chưa biết',
+                            style: textTheme.labelMedium?.copyWith(
+                              color: colorScheme.secondary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  const Spacer(),
                   Text(
                     'Đã đánh giá ${_sessionRatings.length}/${cards.length}',
                     style: textTheme.bodyMedium?.copyWith(
@@ -327,22 +374,104 @@ class _FlashcardPageState extends ConsumerState<FlashcardPage> {
                   color: colorScheme.secondaryContainer,
                   child: Padding(
                     padding: const EdgeInsets.all(16),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.celebration_outlined,
-                          color: colorScheme.primary,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.celebration_outlined,
+                              color: colorScheme.primary,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                'Đã đánh giá toàn bộ ${cards.length} thẻ trong lượt học này.',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Đã đánh giá toàn bộ ${cards.length} thẻ trong lượt học này.',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            Chip(
+                              avatar: const Icon(
+                                Icons.check_circle_outline,
+                                size: 18,
+                                color: Color(0xFF0F766E),
+                              ),
+                              label: Text('Đã biết: $knownCount'),
+                            ),
+                            Chip(
+                              avatar: Icon(
+                                Icons.replay,
+                                size: 18,
+                                color: colorScheme.secondary,
+                              ),
+                              label: Text('Chưa biết: ${unknownCards.length}'),
+                            ),
+                          ],
+                        ),
+                        if (unknownCards.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            'Các từ chưa biết:',
+                            style: textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                        TextButton(
-                          onPressed: _load,
-                          child: const Text('Học lại'),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final card in unknownCards)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: colorScheme.outlineVariant,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '${card.item.hanzi} · ${card.item.pinyin}',
+                                    style: textTheme.bodySmall?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: [
+                            if (unknownCards.isNotEmpty)
+                              FilledButton.icon(
+                                onPressed: () =>
+                                    _startUnknownSession(unknownCards),
+                                icon: const Icon(Icons.style_outlined),
+                                label: Text(
+                                  'Tạo thẻ từ chưa biết (${unknownCards.length})',
+                                ),
+                              ),
+                            OutlinedButton(
+                              onPressed: _load,
+                              child: const Text('Học lại'),
+                            ),
+                          ],
                         ),
                       ],
                     ),

@@ -913,6 +913,65 @@ void main() {
     expect(learning.schedules['ocd-test']?.reviewCount, 1);
   });
 
+  testWidgets('flashcards let the user create a deck from unknown cards', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final auth = FakeAuthRepository(
+      const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
+    );
+    final savedWords = FakeSavedWordRepository()
+      ..saved.addAll(['ocd-test', 'friend-test']);
+    final learning = FakeLearningRepository();
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          userProfileRepositoryProvider.overrideWithValue(
+            FakeUserProfileRepository(),
+          ),
+          dictionaryRepositoryProvider.overrideWithValue(
+            FakeDictionaryRepository(),
+          ),
+          savedWordRepositoryProvider.overrideWithValue(savedWords),
+          learningRepositoryProvider.overrideWithValue(learning),
+        ],
+        child: const HanLearnApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ôn Flashcard'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Thẻ 1/2'), findsOneWidget);
+    expect(find.text('学习'), findsOneWidget);
+    await tester.tap(find.text('Đã biết'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Thẻ 2/2'), findsOneWidget);
+    expect(find.text('朋友'), findsOneWidget);
+    await tester.tap(find.text('Chưa biết'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đã biết: 1'), findsOneWidget);
+    expect(find.text('Chưa biết: 1'), findsOneWidget);
+    final unknownDeckButton = find.text('Tạo thẻ từ chưa biết (1)');
+    expect(unknownDeckButton, findsOneWidget);
+    await tester.ensureVisible(unknownDeckButton);
+    await tester.pumpAndSettle();
+    await tester.tap(unknownDeckButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Thẻ 1/1'), findsOneWidget);
+    expect(find.text('Từ chưa biết'), findsOneWidget);
+    expect(find.text('朋友'), findsOneWidget);
+    expect(find.text('学习'), findsNothing);
+  });
+
   testWidgets('flashcards explain the empty saved-word state', (tester) async {
     final auth = FakeAuthRepository(
       const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
