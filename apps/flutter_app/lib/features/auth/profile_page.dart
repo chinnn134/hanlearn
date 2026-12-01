@@ -76,59 +76,150 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final session = ref.read(authSessionProvider);
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760),
         child: ListenableBuilder(
           listenable: session,
           builder: (context, _) => ListView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(20),
             children: [
               Text(
                 'Tài khoản',
-                style: Theme.of(context).textTheme.headlineSmall,
+                style: textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              const SizedBox(height: 12),
-              Text(session.identity?.email ?? 'Tài khoản không có email'),
               const SizedBox(height: 16),
-              if (session.profileLoading)
-                const Text('Đang tải hồ sơ...')
-              else if (session.profileError != null) ...[
-                const Text('Không thể tải hồ sơ.'),
-                TextButton(
-                  onPressed: session.retryProfile,
-                  child: const Text('Thử lại'),
-                ),
-              ] else if (session.profile != null) ...[
-                Text('Tên hiển thị: ${session.profile!.displayName}'),
-                TextButton(
-                  onPressed: _busy ? null : () => _editName(session),
-                  child: const Text('Sửa tên hiển thị'),
-                ),
-              ],
-              const SizedBox(height: 24),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: _busy ? null : () => context.go('/settings'),
-                  icon: const Icon(Icons.settings_outlined),
-                  label: const Text('Mở cài đặt'),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              color: colorScheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              Icons.person_outline,
+                              size: 30,
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (session.profile != null)
+                                  Text(
+                                    'Tên hiển thị: ${session.profile!.displayName}',
+                                    style: textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  session.identity?.email ??
+                                      'Tài khoản không có email',
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      if (session.profileLoading)
+                        const Row(
+                          children: [
+                            SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            SizedBox(width: 12),
+                            Text('Đang tải hồ sơ...'),
+                          ],
+                        )
+                      else if (session.profileError != null) ...[
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: colorScheme.errorContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Không thể tải hồ sơ.',
+                                style: TextStyle(
+                                  color: colorScheme.onErrorContainer,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              TextButton(
+                                onPressed: session.retryProfile,
+                                child: const Text('Thử lại'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ] else if (session.profile != null) ...[
+                        const Divider(),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: OutlinedButton.icon(
+                            onPressed: _busy ? null : () => _editName(session),
+                            icon: const Icon(Icons.edit_outlined),
+                            label: const Text('Sửa tên hiển thị'),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 12),
-              if (_error != null) ...[
-                Text(
-                  _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-                const SizedBox(height: 12),
-              ],
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FilledButton.icon(
-                  onPressed: _busy ? null : _signOut,
-                  icon: const Icon(Icons.logout),
-                  label: Text(_busy ? 'Đang xử lý...' : 'Đăng xuất'),
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: _busy ? null : () => context.go('/settings'),
+                        icon: const Icon(Icons.settings_outlined),
+                        label: const Text('Mở cài đặt'),
+                      ),
+                      if (_error != null) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          _error!,
+                          style: TextStyle(color: colorScheme.error),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: _busy ? null : _signOut,
+                        icon: const Icon(Icons.logout),
+                        label: Text(_busy ? 'Đang xử lý...' : 'Đăng xuất'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

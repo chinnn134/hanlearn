@@ -1,5 +1,7 @@
 # Demo HanLearn: FastAPI trên Vercel, PaddleOCR trên máy local
 
+Nếu code đã được push lên `phase/11`, làm theo [checklist deploy từng bước](huong-dan-deploy-vercel-ocr-local.md).
+
 Hướng dẫn này khớp với code HanLearn ở checkout hiện tại. Flutter chỉ gọi Vercel. FastAPI trên Vercel xác minh Firebase ID token và chuyển riêng yêu cầu OCR qua HTTPS tới worker PaddleOCR trên máy cá nhân. Máy cá nhân và ngrok phải chạy trong suốt buổi demo.
 
 ```text
@@ -37,25 +39,25 @@ Test OCR từ xa tại `backend/tests/test_remote_ocr.py` dùng worker giả, n�
 
 ## 3. Tạo secret và chạy PaddleOCR worker trên máy local
 
-Tạo secret ngẫu nhiên một lần:
+Tạo và gán secret ngẫu nhiên một lần trong **cùng PowerShell dùng để chạy worker**:
 
 ```powershell
-python -c "import secrets; print(secrets.token_urlsafe(48))"
+$env:OCR_SERVICE_API_KEY = (& python -c "import secrets; print(secrets.token_urlsafe(48))").Trim()
+$env:OCR_SERVICE_API_KEY.Length
 ```
 
-Lưu giá trị đó an toàn để đặt **giống nhau** trên máy local và Vercel. Không đặt secret trong Flutter hay commit vào Git. Trên máy OCR, dùng môi trường Python riêng cài dependency model:
+Số in ra phải ít nhất 32. Dùng `Write-Output $env:OCR_SERVICE_API_KEY` để xem và sao chép giá trị thật sang Vercel; giữ kín nó và lưu lại để tái sử dụng. Đừng gán nguyên chuỗi mẫu `<SECRET_DA_TAO>` hoặc tạo secret mới khi Vercel vẫn dùng secret cũ. Không đặt secret trong Flutter hay commit vào Git. Trên máy OCR, dùng môi trường Python riêng cài dependency model:
 
 ```powershell
 python -m venv .venv-ocr
 .\.venv-ocr\Scripts\python.exe -m pip install -r backend\requirements-ocr.lock
 ```
 
-Trong terminal chạy worker, đặt biến môi trường cho **terminal đó**; thay `<SECRET_DA_TAO>` bằng secret vừa tạo:
+Trong **chính terminal đã gán secret**, đặt các biến còn lại rồi chạy worker:
 
 ```powershell
 $env:APP_ENV='local'
 $env:OCR_PROVIDER='paddleocr'
-$env:OCR_SERVICE_API_KEY='<SECRET_DA_TAO>'
 $env:OCR_TIMEOUT_SECONDS='90'
 $env:OCR_ENABLE_MKLDNN='false'
 .\.venv-ocr\Scripts\python.exe -m uvicorn backend.app.ocr_worker:create_worker `
@@ -66,7 +68,8 @@ Lần đầu PaddleOCR có thể tải model vào `.cache/paddleocr`; chờ work
 
 ```powershell
 curl.exe -i http://127.0.0.1:8765/internal/health
-curl.exe -i -H 'X-OCR-Service-Key: <SECRET_DA_TAO>' `
+$ocrKey = Read-Host 'Dán OCR secret đã tạo'
+curl.exe -i -H "X-OCR-Service-Key: $ocrKey" `
   http://127.0.0.1:8765/internal/health
 ```
 
@@ -83,7 +86,8 @@ ngrok http 8765
 Ghi URL HTTPS mà ngrok hiển thị, ví dụ `https://abc.ngrok-free.dev`. Để ngrok và worker tiếp tục chạy. Kiểm tra từ một mạng khác, hoặc từ cùng máy qua URL ngrok:
 
 ```powershell
-curl.exe -i -H 'X-OCR-Service-Key: <SECRET_DA_TAO>' `
+$ocrKey = Read-Host 'Dán OCR secret đã tạo'
+curl.exe -i -H "X-OCR-Service-Key: $ocrKey" `
   https://abc.ngrok-free.dev/internal/health
 ```
 

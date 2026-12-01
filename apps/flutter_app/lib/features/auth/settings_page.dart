@@ -102,8 +102,12 @@ class _SettingsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const Divider(),
           ...children,
         ],
       ),
@@ -127,20 +131,44 @@ class _StatusTile extends StatelessWidget {
   final bool ready;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: Icon(icon),
-    title: Text(title),
-    subtitle: Text(detail),
-    trailing: Semantics(
-      label: '$title: $status',
-      child: Chip(
-        avatar: Icon(
-          ready ? Icons.check_circle_outline : Icons.info_outline,
-          size: 18,
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: ready
+                ? colorScheme.primaryContainer
+                : colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            icon,
+            color: ready ? colorScheme.primary : colorScheme.onSurfaceVariant,
+          ),
         ),
-        label: Text(status),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text(detail),
+        trailing: Semantics(
+          label: '$title: $status',
+          child: Chip(
+            backgroundColor: ready
+                ? colorScheme.primaryContainer
+                : colorScheme.surfaceContainer,
+            avatar: Icon(
+              ready ? Icons.check_circle_outline : Icons.info_outline,
+              size: 18,
+              color: ready ? colorScheme.primary : colorScheme.onSurfaceVariant,
+            ),
+            label: Text(status),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -132,6 +132,8 @@ class _QuizPageState extends ConsumerState<QuizPage> {
   Widget _buildQuestion(BuildContext context, List<QuizQuestion> questions) {
     final question = questions[_index];
     final selectedIsCorrect = _selected == question.correctAnswer;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     return SafeArea(
       child: Center(
         child: ConstrainedBox(
@@ -139,29 +141,64 @@ class _QuizPageState extends ConsumerState<QuizPage> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Text(
-                'Câu ${_index + 1}/${questions.length}',
-                style: Theme.of(context).textTheme.titleMedium,
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      'Câu ${_index + 1}/${questions.length}',
+                      style: textTheme.labelLarge?.copyWith(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              LinearProgressIndicator(value: (_index + 1) / questions.length),
-              const SizedBox(height: 24),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: const BorderRadius.all(Radius.circular(999)),
+                child: LinearProgressIndicator(
+                  minHeight: 8,
+                  value: (_index + 1) / questions.length,
+                ),
+              ),
+              const SizedBox(height: 20),
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 28,
+                  ),
                   child: Column(
                     children: [
-                      const Text('Chọn nghĩa đúng của từ'),
-                      const SizedBox(height: 12),
+                      Text(
+                        'Chọn nghĩa đúng của từ',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
                       Text(
                         question.prompt,
-                        style: Theme.of(context).textTheme.displayMedium,
+                        style: textTheme.displayMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: colorScheme.primary,
+                        ),
+                        textAlign: TextAlign.center,
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               RadioGroup<String>(
                 groupValue: _selected,
                 onChanged: _submitted
@@ -170,39 +207,82 @@ class _QuizPageState extends ConsumerState<QuizPage> {
                 child: Column(
                   children: [
                     for (final option in question.options)
-                      Card(
-                        child: RadioListTile<String>(
-                          value: option,
-                          enabled: !_submitted,
-                          title: Text(option),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Card(
+                          color: _submitted && option == question.correctAnswer
+                              ? colorScheme.primaryContainer
+                              : _submitted &&
+                                    option == _selected &&
+                                    !selectedIsCorrect
+                              ? colorScheme.errorContainer
+                              : _selected == option
+                              ? colorScheme.secondaryContainer
+                              : Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            side: BorderSide(
+                              color: _selected == option
+                                  ? colorScheme.primary
+                                  : colorScheme.outlineVariant,
+                              width: _selected == option ? 1.5 : 1,
+                            ),
+                          ),
+                          child: RadioListTile<String>(
+                            value: option,
+                            enabled: !_submitted,
+                            title: Text(
+                              option,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                   ],
                 ),
               ),
               if (_submitted) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 Card(
                   color: _selected == null
-                      ? Theme.of(context).colorScheme.surfaceContainerHighest
+                      ? colorScheme.surfaceContainerHighest
                       : selectedIsCorrect
-                      ? Theme.of(context).colorScheme.primaryContainer
-                      : Theme.of(context).colorScheme.errorContainer,
+                      ? colorScheme.primaryContainer
+                      : colorScheme.errorContainer,
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          _selected == null
-                              ? 'Bạn đã bỏ qua câu này.'
-                              : selectedIsCorrect
-                              ? 'Chính xác!'
-                              : 'Chưa chính xác.',
-                          style: Theme.of(context).textTheme.titleMedium,
+                        Row(
+                          children: [
+                            Icon(
+                              _selected == null
+                                  ? Icons.skip_next_outlined
+                                  : selectedIsCorrect
+                                  ? Icons.check_circle_outline
+                                  : Icons.cancel_outlined,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _selected == null
+                                    ? 'Bạn đã bỏ qua câu này.'
+                                    : selectedIsCorrect
+                                    ? 'Chính xác!'
+                                    : 'Chưa chính xác.',
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 8),
                         Text('Đáp án: ${question.correctAnswer}'),
+                        const SizedBox(height: 4),
                         Text('Giải thích: ${question.explanation}'),
                       ],
                     ),
@@ -213,7 +293,7 @@ class _QuizPageState extends ConsumerState<QuizPage> {
                 const SizedBox(height: 12),
                 Text(
                   'Không thể lưu kết quả và lịch ôn. Vui lòng thử lại.',
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  style: TextStyle(color: colorScheme.error),
                 ),
               ],
               const SizedBox(height: 16),
@@ -288,30 +368,58 @@ class StatePanelWithAction extends StatelessWidget {
   final String actionLabel;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 460),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.emoji_events_outlined,
-                size: 48,
-                color: Theme.of(context).colorScheme.primary,
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.emoji_events_outlined,
+                      size: 36,
+                      color: colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: colorScheme.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton.icon(
+                    onPressed: onPressed,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(actionLabel),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              Text(title, style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 8),
-              Text(message, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: onPressed, child: Text(actionLabel)),
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

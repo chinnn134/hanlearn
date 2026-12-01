@@ -97,35 +97,84 @@ class _TodayReviewPageState extends ConsumerState<TodayReviewPage> {
     );
   }
 
-  Widget _buildDueList(BuildContext context, List<DictionaryDetail> dueWords) =>
-      Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              Text(
-                '${dueWords.length} từ đến hạn',
-                style: Theme.of(context).textTheme.headlineSmall,
+  Widget _buildDueList(BuildContext context, List<DictionaryDetail> dueWords) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Card(
+              color: colorScheme.secondaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${dueWords.length} từ đến hạn',
+                      style: textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: colorScheme.onSecondaryContainer,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Từ chưa từng ôn cũng được tính là đến hạn.',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSecondaryContainer,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: () => context.go('/flashcards?due=1'),
+                      icon: const Icon(Icons.play_arrow),
+                      label: const Text('Ôn từ đến hạn'),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 8),
-              const Text('Từ chưa từng ôn cũng được tính là đến hạn.'),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () => context.go('/flashcards?due=1'),
-                icon: const Icon(Icons.play_arrow),
-                label: const Text('Ôn từ đến hạn'),
-              ),
-              const SizedBox(height: 16),
-              for (final detail in dueWords)
-                Card(
+            ),
+            const SizedBox(height: 16),
+            for (final detail in dueWords)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Card(
                   child: ListTile(
-                    title: Text('${detail.item.hanzi}  ${detail.item.pinyin}'),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    leading: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        detail.item.hanzi,
+                        style: textTheme.titleMedium?.copyWith(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      '${detail.item.hanzi}  ${detail.item.pinyin}',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     subtitle: Text(detail.item.meaningVi),
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
-      );
+      ),
+    );
+  }
 }
