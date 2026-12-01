@@ -148,6 +148,7 @@ Phase 09 và 10 tích hợp OCR/AI thật. Theo CR-009, Phase 11 là vùng nâng
 
 - [x] Mở rộng corpus OpenCidian từ 500 lên 12.000 mục: 11.773 mục có HSK và 227 mục có nghĩa Việt hợp lệ nhưng thiếu HSK; `levels={}` khi thiếu.
 - [x] Tái tạo SQLite backend, source/review manifest, checksum và build/quality report; rebuild cùng SHA-256, giữ provenance/CC BY-SA và không dùng AI làm nghĩa canonical. Bằng chứng: `HL-11-01`, `docs/testing/phase-11-dictionary-expansion.md`.
+- [x] Chuẩn bị nội dung bộ slide bảo vệ 8–10 trang và Milestone Rubric tự đánh giá, không chứa code; khóa số liệu OCR/AI/corpus và trạng thái Phase 12 trung thực. Bằng chứng: `HL-11-07`, `docs/presentation/defense-slide-deck-and-milestone-rubric.md`.
 - [ ] Đóng gói backend Python/FastAPI + SQLite + PaddleOCR cho Cloud Run, giữ Gemini key trong Secret Manager và chỉ cho phép origin Hosting cụ thể. `HL-11-05` đang chờ project `hanlearn-7553f` bật billing.
 - [ ] Sau khi có URL backend HTTPS, build Flutter Web/Android cùng `API_BASE_URL`, deploy Web lên Firebase Hosting và tạo APK cài thử; không gọi đây là release/nghiệm thu Phase 12. Theo dõi ở `HL-11-06`.
 - [ ] Ghi nhận các yêu cầu nâng cấp feature/UI tiếp theo trên cùng `phase/11`; không checkout branch phase cũ.

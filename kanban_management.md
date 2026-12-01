@@ -198,6 +198,7 @@ Milestone `Phase-11`; label chung `phase-11`, `enhancement`. **Cách làm:** t�
 | HL-11-04 · BACKLOG | Ổn định bản nâng cấp trước bàn giao Phase 12 | HL-11-01–03 | 1 | Không nhận là nghiệm thu cuối; chỉ xác nhận các nâng cấp đã yêu cầu sẵn sàng chuyển sang Phase 12. |
 | HL-11-05 · BLOCKED | Đóng gói và deploy backend HTTPS lên Cloud Run | HL-11-01 | 1.5 | FastAPI + SQLite + PaddleOCR chạy qua HTTPS; Firebase ID token/CORS production đúng; Gemini key nằm trong Secret Manager, không ở image/log/Git. Blocker hiện tại: project chưa bật billing. |
 | HL-11-06 · BLOCKED | Deploy Flutter Web lên Firebase Hosting và tạo APK demo | HL-11-05 | 1 | Web/APK cùng trỏ Cloud Run HTTPS; Hosting SPA chạy tại site Firebase; APK cài được và ghi rõ trạng thái signing; smoke test cơ bản pass. Blocked theo HL-11-05. |
+| HL-11-07 · DONE | Soạn nội dung slide bảo vệ và Milestone Rubric | HL-11-01 | 1 | File Markdown có outline 8–10 slide, lời trình bày, demo, số liệu OCR/AI/corpus, rubric 100 điểm, checklist và câu hỏi phản biện; không chứa code hoặc secret, giữ rõ Phase 12 chưa bắt đầu. |
 
 ## Phase 12 — Nghiệm thu cuối và hồ sơ bảo vệ
 

@@ -199,6 +199,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                         tint: Color(0xFFC84B31),
                       ),
                       _HomeAction(
+                        label: 'Luyện đề HSK',
+                        icon: Icons.assignment_outlined,
+                        path: '/hsk-practice',
+                        tint: Color(0xFF4F46E5),
+                      ),
+                      _HomeAction(
                         label: 'Scanner',
                         icon: Icons.document_scanner_outlined,
                         path: '/scanner',

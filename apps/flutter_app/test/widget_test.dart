@@ -11,6 +11,8 @@ import 'package:flutter_app/features/auth/user_profile_repository.dart';
 import 'package:flutter_app/features/dictionary/ai_explanation_repository.dart';
 import 'package:flutter_app/features/dictionary/dictionary_repository.dart';
 import 'package:flutter_app/features/dictionary/saved_word_repository.dart';
+import 'package:flutter_app/features/hsk_practice/hsk_exam_models.dart';
+import 'package:flutter_app/features/hsk_practice/hsk_result_repository.dart';
 import 'package:flutter_app/features/learning/learning_repository.dart';
 import 'package:flutter_app/features/learning/quiz_engine.dart';
 import 'package:flutter_app/features/learning/review_scheduler.dart';
@@ -362,6 +364,43 @@ class FakeOcrRepository implements OcrRepository {
       providerVersion: 'paddleocr-test',
       requestId: 'ocr-test',
     );
+  }
+}
+
+class FakeHskResultRepository implements HskResultRepository {
+  final results = <HskExamResult>[];
+
+  @override
+  Future<List<HskExamResult>> listResults(
+    String expectedUid, {
+    int limit = 30,
+  }) async => results.take(limit).toList();
+
+  @override
+  Future<HskExamResult> saveResult(
+    String expectedUid, {
+    required String examId,
+    required String examTitle,
+    required int level,
+    required HskSkill skill,
+    required int score,
+    required int totalQuestions,
+    required DateTime completedAt,
+    Map<String, String> answers = const {},
+  }) async {
+    final result = HskExamResult(
+      id: 'hsk-${results.length + 1}',
+      examId: examId,
+      examTitle: examTitle,
+      level: level,
+      skill: skill,
+      score: score,
+      totalQuestions: totalQuestions,
+      createdAt: completedAt.toUtc(),
+      answers: Map<String, String>.unmodifiable(answers),
+    );
+    results.insert(0, result);
+    return result;
   }
 }
 
@@ -1373,5 +1412,101 @@ void main() {
     expect(savedWords.saved, hasLength(2));
     expect(learning.results, hasLength(1));
     expect(learning.schedules, hasLength(2));
+  });
+
+  testWidgets('hsk practice supports HSK 1-6 reading A/B/C and writing', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final auth = FakeAuthRepository(
+      const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
+    );
+    final hskResults = FakeHskResultRepository();
+    addTearDown(auth.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          userProfileRepositoryProvider.overrideWithValue(
+            FakeUserProfileRepository(),
+          ),
+          savedWordRepositoryProvider.overrideWithValue(
+            FakeSavedWordRepository(),
+          ),
+          learningRepositoryProvider.overrideWithValue(
+            FakeLearningRepository(),
+          ),
+          hskResultRepositoryProvider.overrideWithValue(hskResults),
+        ],
+        child: const HanLearnApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Luyện đề'));
+    await tester.pumpAndSettle();
+
+    for (var level = 1; level <= 6; level++) {
+      expect(find.text('HSK $level'), findsOneWidget);
+    }
+    expect(find.text('Đề HSK 1 (H10000) - Phần Đọc'), findsOneWidget);
+    expect(find.text('Đề mẫu HSK 1 - Phần Đọc'), findsOneWidget);
+
+    await tester.tap(find.text('Làm đề').at(1));
+    await tester.pumpAndSettle();
+    expect(find.text('Câu 1/3'), findsOneWidget);
+    await tester.tap(find.text('学习'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Câu tiếp theo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('公园'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Câu tiếp theo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('现在十点半。'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nộp bài'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Điểm: 3/3'), findsOneWidget);
+    expect(hskResults.results, hasLength(1));
+    expect(hskResults.results.single.level, 1);
+    expect(hskResults.results.single.skill, HskSkill.reading);
+
+    await tester.tap(find.text('Quay lại danh sách'));
+    await tester.pumpAndSettle();
+    expect(find.text('3/3'), findsOneWidget);
+
+    await tester.tap(find.text('3/3'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chi tiết bài làm'), findsOneWidget);
+    expect(find.textContaining('Đáp án đúng: A. 学习'), findsOneWidget);
+    await tester.tap(find.text('Quay lại lịch sử'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('HSK 2'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Phần Viết (Kéo thả)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đề mẫu HSK 2 - Phần Viết'), findsOneWidget);
+
+    await tester.tap(find.text('Làm đề').first);
+    await tester.pumpAndSettle();
+    for (final token in const ['哥哥', '早上', '经常', '去', '运动']) {
+      await tester.tap(find.text(token));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Nộp bài'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Điểm: 1/1'), findsOneWidget);
+    expect(hskResults.results, hasLength(2));
+    expect(hskResults.results.first.level, 2);
+    expect(hskResults.results.first.skill, HskSkill.writing);
   });
 }

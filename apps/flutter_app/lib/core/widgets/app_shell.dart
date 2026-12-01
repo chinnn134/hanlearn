@@ -7,13 +7,20 @@ class AppShell extends StatelessWidget {
   final String currentPath;
   final Widget child;
 
-  static const _paths = ['/', '/dictionary', '/saved-words', '/progress'];
-  static const _labels = ['Home', 'Tra từ', 'Từ đã lưu', 'Ôn tập'];
+  static const _paths = [
+    '/',
+    '/dictionary',
+    '/saved-words',
+    '/progress',
+    '/hsk-practice',
+  ];
+  static const _labels = ['Home', 'Tra từ', 'Từ đã lưu', 'Ôn tập', 'Luyện đề'];
   static const _icons = [
     Icons.home_outlined,
     Icons.search,
     Icons.bookmark_outline,
     Icons.bar_chart_outlined,
+    Icons.assignment_outlined,
   ];
 
   int get _selectedIndex {
@@ -28,6 +35,7 @@ class AppShell extends StatelessWidget {
     '/flashcards' => 'Flashcard',
     '/quiz' => 'Quiz',
     '/progress' => 'Ôn hôm nay',
+    '/hsk-practice' => 'Luyện đề HSK',
     '/scanner' => 'Scanner',
     '/profile' => 'Hồ sơ',
     '/settings' => 'Cài đặt',

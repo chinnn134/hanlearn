@@ -1,0 +1,380 @@
+{
+  "exams": [
+    {
+      "id": "hsk1-reading-h10000",
+      "level": 1,
+      "skill": "reading",
+      "title": "Đề HSK 1 (H10000) - Phần Đọc",
+      "durationMinutes": 17,
+      "questions": [
+        {
+          "id": "h10000-r-31",
+          "prompt": "你怎么去那个饭店？ (Nǐ zěnme qù nàge fàndiàn?)",
+          "options": {
+            "A": "坐出租车。 (Zuò chūzūchē.)",
+            "B": "7点了。 (7 diǎn le.)",
+            "C": "中国人。 (Zhōngguórén.)"
+          },
+          "correctOption": "A",
+          "explanation": "Bạn đi đến nhà hàng đó bằng gì? → Đi xe taxi (坐出租车)."
+        },
+        {
+          "id": "h10000-r-32",
+          "prompt": "现在几点了？ (Xiànzài jǐ diǎn le?)",
+          "options": {
+            "A": "20块。 (20 kuài.)",
+            "B": "7点了。 (7 diǎn le.)",
+            "C": "苹果。 (Píngguǒ.)"
+          },
+          "correctOption": "B",
+          "explanation": "Bây giờ mấy giờ rồi? → 7 giờ rồi (7点了)."
+        },
+        {
+          "id": "h10000-r-33",
+          "prompt": "你爱吃什么水果？ (Nǐ ài chī shénme shuǐguǒ?)",
+          "options": {
+            "A": "好的，谢谢！ (Hǎo de, xièxie!)",
+            "B": "坐出租车。 (Zuò chūzūchē.)",
+            "C": "苹果。 (Píngguǒ.)"
+          },
+          "correctOption": "C",
+          "explanation": "Bạn thích ăn trái cây gì? → Táo (苹果)."
+        },
+        {
+          "id": "h10000-r-34",
+          "prompt": "这个小杯子多少钱？ (Zhège xiǎo bēizi duōshao qián?)",
+          "options": {
+            "A": "20块。 (20 kuài.)",
+            "B": "7点了。 (7 diǎn le.)",
+            "C": "中国人。 (Zhōngguórén.)"
+          },
+          "correctOption": "A",
+          "explanation": "Cái cốc nhỏ này bao nhiêu tiền? → 20 tệ (20块)."
+        },
+        {
+          "id": "h10000-r-35",
+          "prompt": "你是哪国人？ (Nǐ shì nǎ guó rén?)",
+          "options": {
+            "A": "苹果。 (Píngguǒ.)",
+            "B": "中国人。 (Zhōngguórén.)",
+            "C": "20块。 (20 kuài.)"
+          },
+          "correctOption": "B",
+          "explanation": "Bạn là người nước nào? → Người Trung Quốc (中国人)."
+        },
+        {
+          "id": "h10000-r-36",
+          "prompt": "她上午在学校（ ）。 (Tā shàngwǔ zài xuéxiào ( ).)",
+          "options": {
+            "A": "家 (jiā)",
+            "B": "火车站 (huǒchēzhàn)",
+            "C": "学习 (xuéxí)"
+          },
+          "correctOption": "C",
+          "explanation": "Buổi sáng cô ấy học tập (学习) ở trường."
+        },
+        {
+          "id": "h10000-r-37",
+          "prompt": "我7点30分去（ ），10点前回来。 (Wǒ 7 diǎn 30 fēn qù ( ), 10 diǎn qián huílai.)",
+          "options": {
+            "A": "火车站 (huǒchēzhàn)",
+            "B": "名字 (míngzi)",
+            "C": "看见 (kànjiàn)"
+          },
+          "correctOption": "A",
+          "explanation": "7 giờ 30 phút tôi đi ga tàu hỏa (火车站), trước 10 giờ quay lại."
+        },
+        {
+          "id": "h10000-r-38",
+          "prompt": "喂，张先生在（ ）吗？ (Wéi, Zhāng xiānsheng zài ( ) ma?)",
+          "options": {
+            "A": "对不起 (duìbuqǐ)",
+            "B": "家 (jiā)",
+            "C": "学习 (xuéxí)"
+          },
+          "correctOption": "B",
+          "explanation": "Alo, ông Trương có ở nhà (家) không?"
+        },
+        {
+          "id": "h10000-r-39",
+          "prompt": "女：（ ），我今天不能和你去看医生了。 / 男：没关系。",
+          "options": {
+            "A": "对不起 (duìbuqǐ)",
+            "B": "看见 (kànjiàn)",
+            "C": "火车站 (huǒchēzhàn)"
+          },
+          "correctOption": "A",
+          "explanation": "Xin lỗi (对不起), hôm nay tôi không thể đi khám bác sĩ với bạn được rồi. — Không sao đâu."
+        },
+        {
+          "id": "h10000-r-40",
+          "prompt": "男：你（ ）爸爸的衣服了吗？ / 女：在桌子后面。",
+          "options": {
+            "A": "家 (jiā)",
+            "B": "学习 (xuéxí)",
+            "C": "看见 (kànjiàn)"
+          },
+          "correctOption": "C",
+          "explanation": "Bạn có nhìn thấy (看见) quần áo của bố không? — Ở phía sau cái bàn."
+        }
+      ]
+    },
+    {
+      "id": "hsk1-reading-01",
+      "level": 1,
+      "skill": "reading",
+      "title": "Đề mẫu HSK 1 - Phần Đọc",
+      "durationMinutes": 15,
+      "questions": [
+        {
+          "id": "hsk1-r-1",
+          "prompt": "我每天早上七点去学校______。",
+          "options": {
+            "A": "学习",
+            "B": "睡觉",
+            "C": "下雨"
+          },
+          "correctOption": "A",
+          "explanation": "去学校学习 = đến trường học tập."
+        },
+        {
+          "id": "hsk1-r-2",
+          "prompt": "今天天气很好，我和朋友一起去______。",
+          "options": {
+            "A": "苹果",
+            "B": "公园",
+            "C": "桌子"
+          },
+          "correctOption": "B",
+          "explanation": "去公园 = đi công viên."
+        },
+        {
+          "id": "hsk1-r-3",
+          "prompt": "请问，现在几点了？",
+          "options": {
+            "A": "我叫李明。",
+            "B": "现在十点半。",
+            "C": "这是我的书。"
+          },
+          "correctOption": "B",
+          "explanation": "Câu hỏi giờ (几点) → trả lời bằng thời gian (十点半)."
+        }
+      ]
+    },
+    {
+      "id": "hsk1-writing-01",
+      "level": 1,
+      "skill": "writing",
+      "title": "Đề mẫu HSK 1 - Phần Viết",
+      "durationMinutes": 15,
+      "questions": [
+        {
+          "id": "hsk1-w-1",
+          "prompt": "Sắp xếp các từ sau thành câu hoàn chỉnh:",
+          "tokens": ["中文", "学习", "我", "喜欢"],
+          "correctOrder": ["我", "喜欢", "学习", "中文"],
+          "explanation": "我喜欢学习中文。 (Tôi thích học tiếng Trung.)"
+        },
+        {
+          "id": "hsk1-w-2",
+          "prompt": "Sắp xếp các từ sau thành câu hoàn chỉnh:",
+          "tokens": ["朋友", "是", "他", "我的"],
+          "correctOrder": ["他", "是", "我的", "朋友"],
+          "explanation": "他是我的朋友。 (Anh ấy là bạn của tôi.)"
+        }
+      ]
+    },
+    {
+      "id": "hsk2-reading-01",
+      "level": 2,
+      "skill": "reading",
+      "title": "Đề mẫu HSK 2 - Phần Đọc",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "id": "hsk2-r-1",
+          "prompt": "因为明天要考试，所以他今晚______到很晚。",
+          "options": {
+            "A": "准备",
+            "B": "便宜",
+            "C": "西瓜"
+          },
+          "correctOption": "A",
+          "explanation": "准备到很晚 = ôn tập/chuẩn bị đến rất muộn."
+        },
+        {
+          "id": "hsk2-r-2",
+          "prompt": "你别着急，离火车开车还有半个______呢。",
+          "options": {
+            "A": "分钟",
+            "B": "小时",
+            "C": "公斤"
+          },
+          "correctOption": "B",
+          "explanation": "半个小时 = nửa tiếng (30 phút)."
+        }
+      ]
+    },
+    {
+      "id": "hsk2-writing-01",
+      "level": 2,
+      "skill": "writing",
+      "title": "Đề mẫu HSK 2 - Phần Viết",
+      "durationMinutes": 15,
+      "questions": [
+        {
+          "id": "hsk2-w-1",
+          "prompt": "Sắp xếp các từ sau thành câu hoàn chỉnh:",
+          "tokens": ["运动", "经常", "早上", "哥哥", "去"],
+          "correctOrder": ["哥哥", "早上", "经常", "去", "运动"],
+          "explanation": "哥哥早上经常去运动。 (Anh trai buổi sáng thường xuyên đi tập thể dục.)"
+        }
+      ]
+    },
+    {
+      "id": "hsk3-reading-01",
+      "level": 3,
+      "skill": "reading",
+      "title": "Đề mẫu HSK 3 - Phần Đọc",
+      "durationMinutes": 25,
+      "questions": [
+        {
+          "id": "hsk3-r-1",
+          "passage": "小王每天骑自行车上班，既锻炼身体，又环保。",
+          "prompt": "小王怎么去上班？",
+          "options": {
+            "A": "坐公共汽车",
+            "B": "骑自行车",
+            "C": "开车"
+          },
+          "correctOption": "B",
+          "explanation": "Đoạn văn nêu rõ: 小王每天骑自行车上班."
+        }
+      ]
+    },
+    {
+      "id": "hsk3-writing-01",
+      "level": 3,
+      "skill": "writing",
+      "title": "Đề mẫu HSK 3 - Phần Viết",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "id": "hsk3-w-1",
+          "prompt": "Sắp xếp các từ sau thành câu hoàn chỉnh:",
+          "tokens": ["打扫", "把", "了", "房间", "她", "干净"],
+          "correctOrder": ["她", "把", "房间", "打扫", "干净", "了"],
+          "explanation": "她把房间打扫干净了。 (Cô ấy đã dọn dẹp phòng sạch sẽ rồi.)"
+        }
+      ]
+    },
+    {
+      "id": "hsk4-reading-01",
+      "level": 4,
+      "skill": "reading",
+      "title": "Đề mẫu HSK 4 - Phần Đọc",
+      "durationMinutes": 30,
+      "questions": [
+        {
+          "id": "hsk4-r-1",
+          "prompt": "不管遇到什么困难，我们都应该保持______的心态。",
+          "options": {
+            "A": "积极",
+            "B": "热闹",
+            "C": "严格"
+          },
+          "correctOption": "A",
+          "explanation": "保持积极的心态 = giữ tâm thái tích cực."
+        }
+      ]
+    },
+    {
+      "id": "hsk4-writing-01",
+      "level": 4,
+      "skill": "writing",
+      "title": "Đề mẫu HSK 4 - Phần Viết",
+      "durationMinutes": 25,
+      "questions": [
+        {
+          "id": "hsk4-w-1",
+          "prompt": "Sắp xếp các từ sau thành câu hoàn chỉnh:",
+          "tokens": ["按时", "完成", "任务", "大家", "了", "终于"],
+          "correctOrder": ["大家", "终于", "按时", "完成", "了", "任务"],
+          "explanation": "大家终于按时完成了任务。 (Mọi người cuối cùng đã hoàn thành nhiệm vụ đúng hạn.)"
+        }
+      ]
+    },
+    {
+      "id": "hsk5-reading-01",
+      "level": 5,
+      "skill": "reading",
+      "title": "Đề mẫu HSK 5 - Phần Đọc",
+      "durationMinutes": 35,
+      "questions": [
+        {
+          "id": "hsk5-r-1",
+          "prompt": "这项政策实施以来，不仅提高了工作效率，而且______了资源浪费。",
+          "options": {
+            "A": "减少",
+            "B": "鼓励",
+            "C": "保持"
+          },
+          "correctOption": "A",
+          "explanation": "减少资源浪费 = giảm lãng phí tài nguyên."
+        }
+      ]
+    },
+    {
+      "id": "hsk5-writing-01",
+      "level": 5,
+      "skill": "writing",
+      "title": "Đề mẫu HSK 5 - Phần Viết",
+      "durationMinutes": 30,
+      "questions": [
+        {
+          "id": "hsk5-w-1",
+          "prompt": "Sắp xếp các từ sau thành câu hoàn chỉnh:",
+          "tokens": ["深刻", "给我", "留下了", "这次旅行", "的印象"],
+          "correctOrder": ["这次旅行", "给我", "留下了", "深刻", "的印象"],
+          "explanation": "这次旅行给我留下了深刻的印象。 (Chuyến du lịch lần này đã để lại cho tôi ấn tượng sâu sắc.)"
+        }
+      ]
+    },
+    {
+      "id": "hsk6-reading-01",
+      "level": 6,
+      "skill": "reading",
+      "title": "Đề mẫu HSK 6 - Phần Đọc",
+      "durationMinutes": 40,
+      "questions": [
+        {
+          "id": "hsk6-r-1",
+          "prompt": "面对复杂多变的市场环境，企业必须具备敏锐的洞察力，才能在竞争中______。",
+          "options": {
+            "A": "立于不败之地",
+            "B": "半途而废",
+            "C": "雪上加霜"
+          },
+          "correctOption": "A",
+          "explanation": "立于不败之地 = đứng ở vị thế bất bại."
+        }
+      ]
+    },
+    {
+      "id": "hsk6-writing-01",
+      "level": 6,
+      "skill": "writing",
+      "title": "Đề mẫu HSK 6 - Phần Viết",
+      "durationMinutes": 35,
+      "questions": [
+        {
+          "id": "hsk6-w-1",
+          "prompt": "Sắp xếp các cụm từ sau thành câu hoàn chỉnh:",
+          "tokens": ["推动了", "科技创新", "社会的", "持续发展", "极大地"],
+          "correctOrder": ["科技创新", "极大地", "推动了", "社会的", "持续发展"],
+          "explanation": "科技创新极大地推动了社会的持续发展。 (Đổi mới khoa học công nghệ đã thúc đẩy mạnh mẽ sự phát triển bền vững của xã hội.)"
+        }
+      ]
+    }
+  ]
+}
