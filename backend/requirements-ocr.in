@@ -1,0 +1,5 @@
+-r requirements-dev.lock
+
+# PaddleOCR source tag v3.7.0 / commit b03f46425e8ff4442b268ce449e3eef758146cd4.
+paddleocr==3.7.0
+paddlepaddle==3.3.1

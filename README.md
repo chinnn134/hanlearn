@@ -1,6 +1,6 @@
 # HanLearn AI
 
-HanLearn dùng **một codebase Flutter** cho Web và Android, cùng backend **Python/FastAPI**. Bản core đến Phase 08 đã có Auth/Firestore, từ điển, học tập, Dashboard và Scanner chọn/chụp/preview ảnh kèm luồng nhập tay; Web release và Android APK local-demo đã được smoke test. OCR và AI hiện chỉ có API contract/provider port; adapter mặc định trả `503 SERVICE_NOT_CONFIGURED`, chưa gọi service thật. Đây chưa phải MVP hoàn chỉnh.
+HanLearn dùng **một codebase Flutter** cho Web và Android, cùng backend **Python/FastAPI**. Bản core đến Phase 08 đã có Auth/Firestore, từ điển, học tập và Dashboard. Phase 09 đã tích hợp PaddleOCR thật: Scanner Web/Android gửi ảnh qua backend, hiện vùng/confidence, cho sửa rồi tra/lưu; dataset/CER/latency và gate tái lập đã pass. AI thật vẫn chưa tích hợp, nên đây chưa phải MVP hoàn chỉnh.
 
 Phiên bản core hiện tại là **`0.8.0-core`**; Flutter package/APK dùng `0.8.0+8`. Chưa tạo tag phát hành và tuyệt đối chưa dùng tag `v1.0.0-mvp`. Xem [CHANGELOG](CHANGELOG.md) và [ghi chú bàn giao core](docs/release/core-release-notes.md) để biết phạm vi, artifact và giới hạn đã kiểm chứng.
 
@@ -28,6 +28,8 @@ curl.exe http://127.0.0.1:8000/health
 ```
 
 Kết quả: `{"status":"ok"}` với HTTP 200. Tài liệu OpenAPI sinh bởi FastAPI ở `http://127.0.0.1:8000/docs`. Namespace `/api/v1` có Dictionary search/detail yêu cầu Firebase ID token. `/health` chỉ báo tiến trình API sống, không báo Firebase/OCR/AI sẵn sàng.
+
+Để chạy PaddleOCR thật đã nghiệm thu ở Phase 09, tạo môi trường riêng từ `backend/requirements-ocr.lock`, đặt `OCR_PROVIDER=paddleocr` và chạy Uvicorn bằng Python của môi trường đó. Lần đầu service tải model PP-OCRv6 medium vào `OCR_MODEL_CACHE_DIR`; không commit cache. Trên Windows CPU phải giữ `OCR_ENABLE_MKLDNN=false`. Chi tiết cấu hình ở `docs/integrations/service-configuration.md`; bằng chứng gate ở `docs/testing/phase-09-gate.md`.
 
 ## Chạy Flutter Web
 
@@ -112,7 +114,7 @@ flutter build apk --debug
 
 - `.env.example` là mẫu, `.env` bị Git bỏ qua. `APP_ENV=local` dùng origin mặc định `http://localhost:3000`; `ALLOWED_ORIGINS` nhận danh sách origin cụ thể ngăn bằng dấu phẩy. `staging`/`production` buộc khai báo origin HTTPS.
 - Demo local đã chọn backend chạy trên máy phát triển; dự án chưa tự động deploy hosting. Nếu public, dùng HTTPS, CORS origin cụ thể, secret store, đồng bộ clock và không mở firewall/bind toàn mạng ngoài phạm vi đã duyệt.
-- `FIREBASE_PROJECT_ID` sẽ dùng từ Phase 02. OCR service/key dùng ở Phase 09; AI API base URL/key/model dùng ở Phase 10. Không đặt các key này trong Flutter, `--dart-define` hoặc Git.
+- `FIREBASE_PROJECT_ID` đã dùng từ Phase 02. PaddleOCR chạy nội bộ qua backend từ Phase 09; AI API base URL/key/model thuộc Phase 10. Không đặt key trong Flutter, `--dart-define` hoặc Git.
 - Dependency Python runtime/dev đã khóa trong `backend/requirements.lock` và `backend/requirements-dev.lock`; Dart khóa trong `apps/flutter_app/pubspec.lock`. Khi đổi dependency, cập nhật lockfile cùng issue.
 - Hướng dẫn biến môi trường, timeout, lỗi và điều kiện bật provider nằm tại `docs/integrations/service-configuration.md`. Chỉ điền key vào `.env`/secret store của backend; việc điền biến chưa tự biến adapter mặc định thành service thật.
 

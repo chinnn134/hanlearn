@@ -14,6 +14,7 @@ import 'package:flutter_app/features/learning/learning_repository.dart';
 import 'package:flutter_app/features/learning/quiz_engine.dart';
 import 'package:flutter_app/features/learning/review_scheduler.dart';
 import 'package:flutter_app/features/scanner/image_selection_service.dart';
+import 'package:flutter_app/features/scanner/ocr_repository.dart';
 
 class FakeUserProfileRepository implements UserProfileRepository {
   UserProfile? profile;
@@ -303,8 +304,37 @@ class FakeImageSelectionService implements ImageSelectionService {
   }
 }
 
+class FakeOcrRepository implements OcrRepository {
+  SelectedImage? image;
+  bool fail = false;
+
+  @override
+  Future<OcrRecognition> recognize(SelectedImage image) async {
+    this.image = image;
+    if (fail) throw const OcrApiException('OCR tạm thời không khả dụng.');
+    return const OcrRecognition(
+      text: '学习',
+      detections: [
+        OcrDetection(
+          text: '学习',
+          confidence: 0.96,
+          box: [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1],
+          ],
+        ),
+      ],
+      processingTimeMs: 42,
+      providerVersion: 'paddleocr-test',
+      requestId: 'ocr-test',
+    );
+  }
+}
+
 void main() {
-  testWidgets('scanner previews a local image without claiming OCR', (
+  testWidgets('scanner recognizes, lets the user edit, then searches', (
     tester,
   ) async {
     final auth = FakeAuthRepository(
@@ -312,6 +342,7 @@ void main() {
     );
     addTearDown(auth.dispose);
     final images = FakeImageSelectionService();
+    final ocr = FakeOcrRepository();
     final dictionary = FakeDictionaryRepository();
     await tester.pumpWidget(
       ProviderScope(
@@ -327,6 +358,7 @@ void main() {
             FakeLearningRepository(),
           ),
           imageSelectionServiceProvider.overrideWithValue(images),
+          ocrRepositoryProvider.overrideWithValue(ocr),
           dictionaryRepositoryProvider.overrideWithValue(dictionary),
         ],
         child: const HanLearnApp(),
@@ -335,21 +367,29 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Scanner'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('OCR chưa được cấu hình'), findsWidgets);
+    expect(find.textContaining('PaddleOCR'), findsOneWidget);
     await tester.tap(find.text('Chọn từ thư viện'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('hanzi.png · 1×1'), findsOneWidget);
     final recognize = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Nhận dạng — OCR chưa được cấu hình'),
+      find.widgetWithText(FilledButton, 'Nhận dạng chữ'),
     );
-    expect(recognize.onPressed, isNull);
-    expect(find.textContaining('không phải kết quả nhận dạng'), findsOneWidget);
+    expect(recognize.onPressed, isNotNull);
+    await tester.tap(find.text('Nhận dạng chữ'));
+    await tester.pumpAndSettle();
+    expect(ocr.image?.fileName, 'hanzi.png');
+    expect(find.text('Đã nhận dạng 1 vùng chữ'), findsOneWidget);
+    expect(find.text('Thời gian backend: 42 ms'), findsOneWidget);
     await tester.tap(find.text('Chụp bằng camera'));
     await tester.pumpAndSettle();
     expect(images.lastSource, ImageSelectionSource.camera);
     await tester.drag(find.byType(ListView), const Offset(0, -600));
     await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '学习',
+    );
     await tester.enterText(find.byType(TextField), '学习');
     tester.testTextInput.hide();
     await tester.ensureVisible(find.text('Tra văn bản đã xác nhận'));
@@ -362,6 +402,54 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
       '学习',
     );
+  });
+
+  testWidgets('scanner keeps the image and retries after an OCR failure', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository(
+      const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
+    );
+    addTearDown(auth.dispose);
+    final images = FakeImageSelectionService();
+    final ocr = FakeOcrRepository()..fail = true;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          userProfileRepositoryProvider.overrideWithValue(
+            FakeUserProfileRepository(),
+          ),
+          savedWordRepositoryProvider.overrideWithValue(
+            FakeSavedWordRepository(),
+          ),
+          learningRepositoryProvider.overrideWithValue(
+            FakeLearningRepository(),
+          ),
+          imageSelectionServiceProvider.overrideWithValue(images),
+          ocrRepositoryProvider.overrideWithValue(ocr),
+          dictionaryRepositoryProvider.overrideWithValue(
+            FakeDictionaryRepository(),
+          ),
+        ],
+        child: const HanLearnApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Scanner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chọn từ thư viện'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nhận dạng chữ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('OCR tạm thời không khả dụng.'), findsOneWidget);
+    expect(find.textContaining('hanzi.png · 1×1'), findsOneWidget);
+
+    ocr.fail = false;
+    await tester.tap(find.text('Nhận dạng chữ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã nhận dạng 1 vùng chữ'), findsOneWidget);
   });
 
   testWidgets('dashboard summarizes saved, learned, due and recent quiz data', (
@@ -423,12 +511,16 @@ void main() {
     );
     expect(find.text('Lịch sử học'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Lịch sử quét sẽ xuất hiện sau khi OCR thật được tích hợp.'),
+      find.text(
+        'Lịch sử quét chưa được lưu; ảnh OCR chỉ được xử lý trong request hiện tại.',
+      ),
       200,
       scrollable: find.byType(Scrollable).first,
     );
     expect(
-      find.text('Lịch sử quét sẽ xuất hiện sau khi OCR thật được tích hợp.'),
+      find.text(
+        'Lịch sử quét chưa được lưu; ảnh OCR chỉ được xử lý trong request hiện tại.',
+      ),
       findsOneWidget,
     );
   });

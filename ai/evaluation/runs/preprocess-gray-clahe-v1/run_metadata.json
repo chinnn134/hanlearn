@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-11-22T19:12:10.246172+00:00",
+  "python": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "dataset": "synthetic-v1",
+  "selected_count": 160,
+  "split": "dev",
+  "conditions": "",
+  "cpu_threads": 6,
+  "timeout_seconds": 120,
+  "preprocessing": "gray-clahe",
+  "preprocessing_version": "opencv-gray-clahe-v1"
+}

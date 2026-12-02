@@ -1,10 +1,10 @@
 # Cấu hình adapter OCR và AI
 
-Ngày cập nhật: 2026-11-22 · Issue `HL-06-06`
+Ngày cập nhật: 2026-11-22 · Issues `HL-06-06`, `HL-09-02`
 
 ## Trạng thái hiện tại
 
-Phase 06 chỉ khóa API contract và provider port. `POST /api/v1/ocr/recognize` và `POST /api/v1/ai/explain` đều yêu cầu Firebase ID token, nhưng adapter mặc định trả `503 SERVICE_NOT_CONFIGURED`. Không có ảnh nào được gửi tới OCR và không có API AI nào được gọi. Mock trong test không phải service thật.
+Phase 09 đã nối provider PaddleOCR nội bộ thật cho `POST /api/v1/ocr/recognize`. Provider chỉ bật khi `OCR_PROVIDER=paddleocr`; mặc định `disabled` vẫn trả `503 SERVICE_NOT_CONFIGURED`. `POST /api/v1/ai/explain` vẫn chưa có provider thật và tiếp tục trả 503. Cả hai route đều yêu cầu Firebase ID token.
 
 `GET /health` chỉ là liveness của FastAPI (`{"status":"ok"}`), không phải readiness của OCR/AI. Không dùng endpoint này để tuyên bố provider đã sẵn sàng.
 
@@ -12,11 +12,20 @@ Phase 06 chỉ khóa API contract và provider port. `POST /api/v1/ocr/recognize
 
 Sao chép `.env.example` thành `.env` cục bộ hoặc dùng secret store của môi trường deploy. Không commit `.env` hay giá trị key thật.
 
-| Biến | Mặc định/mục đích | Trạng thái Phase 06 |
+| Biến | Mặc định/mục đích | Trạng thái hiện tại |
 |---|---|---|
-| `OCR_SERVICE_URL` | Endpoint service OCR ngoài | Được đọc vào config; chưa có HTTP adapter |
-| `OCR_SERVICE_API_KEY` | Credential OCR server-side | Chưa được sử dụng; không đưa vào Flutter |
-| `OCR_TIMEOUT_SECONDS` | 1–120 giây, mặc định 30 | Contract config; Phase 09 áp vào adapter thật |
+| `OCR_PROVIDER` | `disabled` an toàn; đặt `paddleocr` để bật | Đã điều khiển provider thật |
+| `OCR_DEVICE` | `cpu` | Baseline Phase 09 chỉ chấp nhận CPU |
+| `OCR_VERSION` | `PP-OCRv6` | Model family đã khóa |
+| `OCR_DETECTION_MODEL` | `PP-OCRv6_medium_det` | Model thật đã tải/hash |
+| `OCR_RECOGNITION_MODEL` | `PP-OCRv6_medium_rec` | Model thật đã tải/hash |
+| `OCR_MODEL_CACHE_DIR` | `.cache/paddleocr` | Bị Git ignore; có thể trỏ sang ổ dữ liệu |
+| `OCR_CPU_THREADS` | 6, giới hạn 1–32 | Truyền cho PaddleX runtime |
+| `OCR_DETECTION_LIMIT_SIDE_LEN` | 960, giới hạn 320–4000 | Resize theo `max` trước detection |
+| `OCR_ENABLE_MKLDNN` | `false` | Phải tắt trên Paddle 3.3.1 Windows CPU |
+| `OCR_TIMEOUT_SECONDS` | 1–120 giây, mặc định 120 | Bao gồm chờ hàng đợi và inference |
+| `OCR_SERVICE_URL` | Endpoint service OCR ngoài tương lai | Chưa có HTTP adapter |
+| `OCR_SERVICE_API_KEY` | Credential OCR ngoài tương lai | Chưa sử dụng; không đưa vào Flutter |
 | `MAX_IMAGE_BYTES` | 8 MiB | Đang được API OCR thực thi |
 | `MAX_IMAGE_PIXELS` | 20 triệu pixel | Đang được API OCR thực thi |
 | `AI_API_BASE_URL` | Base URL provider AI | Được đọc vào config; chưa có provider thật |
@@ -26,7 +35,9 @@ Sao chép `.env.example` thành `.env` cục bộ hoặc dùng secret store củ
 | `AI_REQUESTS_PER_MINUTE` | Mặc định 2/UID | Đang áp bằng limiter in-memory một process |
 | `AI_REQUESTS_PER_DAY` | Mặc định 20/UID | Đang áp bằng limiter in-memory một process |
 
-Chỉ điền URL/key **không tự bật** service: `create_app()` vẫn gắn `UnconfiguredOcrProvider` và `UnconfiguredAiProvider`. Phase 09/10 phải hiện thực adapter, test service thật và thay provider rõ ràng. Thiết kế này ngăn cấu hình dang dở bị hiểu nhầm là tính năng hoạt động.
+Chỉ điền URL/key không tự bật OCR. `create_app()` chỉ load model một lần khi `OCR_PROVIDER=paddleocr`; nếu không, app gắn `UnconfiguredOcrProvider`. Model binary không nằm trong Git và lần chạy đầu cần mạng để tải vào cache. Cài môi trường riêng bằng `python -m pip install -r backend/requirements-ocr.lock`.
+
+Trên PaddlePaddle 3.3.1 Windows CPU, upstream issue [#79749](https://github.com/PaddlePaddle/Paddle/issues/79749) xác nhận OneDNN không xử lý một PIR double-array attribute của PP-OCRv6. HanLearn pin `OCR_ENABLE_MKLDNN=false`; bật lại sẽ bị Settings/test ngăn ở baseline cho đến khi upstream wheel có fix đã kiểm chứng. Không vá wheel và không tắt TLS verification.
 
 ## Ràng buộc adapter thật
 
@@ -55,3 +66,13 @@ Không retry vô hạn. OCR/AI lỗi không được làm mất nội dung ngư�
 2. Dùng credential test riêng, kiểm auth/timeout/invalid output/quota và log redaction.
 3. Chạy service thật trên Flutter Web và Android; lưu provider/model version cùng evidence.
 4. Chỉ thay nhãn “chưa được cấu hình” sau khi Phase 09/10 đạt DoD bằng service thật. Cập nhật contract, `.env.example`, test và tài liệu trong cùng issue.
+
+Smoke backend với provider thật, dùng ảnh JPEG/PNG cục bộ và cache ngoài repo:
+
+```powershell
+.\.venv-ocr\Scripts\python.exe -m backend.scripts.smoke_paddleocr `
+  path\to\sample.jpg `
+  --cache-dir D:\ModelCache\HanLearn\PaddleX
+```
+
+Script chỉ override Firebase auth trong process smoke cục bộ; API chạy bình thường vẫn bắt buộc ID token hợp lệ.
