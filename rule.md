@@ -1,6 +1,6 @@
 # Quy tắc thực thi HanLearn AI
 
-> Phiên bản 1.0, theo CR-001 đến CR-007; cập nhật cổng thực thi ngày 2026-11-21. Đọc cùng `plan.md`, `kanban_management.md` và `HanLearn_AI_SOLO_PHASE_PLAN.md` trước mỗi lượt.
+> Phiên bản 1.4, theo CR-001 đến CR-007; cập nhật cổng thực thi ngày 2026-11-21. Đọc cùng `plan.md`, `kanban_management.md` và `HanLearn_AI_SOLO_PHASE_PLAN.md` trước mỗi lượt.
 
 ## 1. Nguồn yêu cầu và cập nhật
 
@@ -32,4 +32,4 @@
 
 ## 4. Cổng hiện tại
 
-Người dùng đã xác nhận bắt đầu. Phase 00–01 đã đạt DoD cục bộ và được fast-forward vào `main`. Phase 02 đã đạt cổng production trên `phase/02`: Email/Password hoạt động, Rules đã deploy/đọc lại, cùng UID đồng bộ Web ↔ Android hai chiều, UID khác và guest bị từ chối. Collection chưa triển khai vẫn deny-all. Cấu hình tin CA do user cài chỉ được phép nằm trong Android `src/debug`; không commit CA và không nới trust/cleartext cho release. Sau commit duy nhất của `HL-02-08`, fast-forward `phase/02` vào `main` rồi mới tạo `phase/03`; issue đầu tiên là `HL-03-01`. Từng issue phải đạt tiêu chí và có đúng một commit cục bộ. Tiếp tục cập nhật plan, rule và backlog khi yêu cầu thay đổi; không push.
+Người dùng đã xác nhận bắt đầu và yêu cầu tiếp tục không dừng xin xác nhận giữa các issue đã rõ. Phase 00–03 đã đạt DoD cục bộ; Phase 03 được fast-forward vào `main` sau commit `HL-03-07`, không push. Corpus release bị khóa bởi source/review manifest và checksum; không dùng “latest”, nguồn thiếu license/checksum hay AI điền trường chuẩn. Mọi API v1 phải xác minh mật mã Firebase ID token thật (chữ ký/expiry/issuer/audience), không chỉ parse bearer; host production phải đồng bộ đồng hồ, clock-skew mặc định 0. Search/detail đọc SQLite read-only. Rules Saved Words khóa UID/field/type; collection phase sau vẫn deny-all. Phase tiếp theo phải dùng branch `phase/04`, từng issue đúng một commit và vẫn không push.

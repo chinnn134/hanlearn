@@ -43,9 +43,10 @@ def test_cors_allows_only_configured_web_origin() -> None:
         {"allowed_origins": "*"},
         {"app_env": "staging"},
         {"app_env": "staging", "allowed_origins": "http://staging.example"},
+        {"firebase_token_clock_skew_seconds": 601},
     ],
 )
-def test_unsafe_cors_configuration_is_rejected(overrides: dict[str, str]) -> None:
+def test_unsafe_configuration_is_rejected(overrides: dict[str, object]) -> None:
     with pytest.raises(ValidationError):
         Settings(_env_file=None, **overrides)
 
@@ -54,6 +55,7 @@ def test_staging_accepts_explicit_https_origin() -> None:
     settings = Settings(
         _env_file=None,
         app_env="staging",
+        firebase_project_id="staging-project",
         allowed_origins="https://staging.example",
     )
     assert settings.cors_origins == ["https://staging.example"]

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_app/core/app.dart';
 import 'package:flutter_app/features/auth/auth_session.dart';
 import 'package:flutter_app/features/auth/user_profile_repository.dart';
+import 'package:flutter_app/features/dictionary/dictionary_repository.dart';
+import 'package:flutter_app/features/dictionary/saved_word_repository.dart';
 
 class FakeUserProfileRepository implements UserProfileRepository {
   UserProfile? profile;
@@ -74,11 +76,88 @@ class FakeAuthRepository implements AuthRepository {
     _changes.add(null);
   }
 
+  @override
+  Future<String> getIdToken() async => 'test-token';
+
   Future<void> dispose() => _changes.close();
 }
 
+class FakeDictionaryRepository implements DictionaryRepository {
+  bool fail = false;
+
+  @override
+  Future<List<DictionaryItem>> search(String query) async {
+    if (fail) throw const DictionaryApiException('Mất kết nối thử nghiệm');
+    if (query == 'none') return [];
+    return const [
+      DictionaryItem(
+        vocabId: 'ocd-test',
+        hanzi: '学习',
+        pinyin: 'xué xí',
+        meaningVi: 'học tập',
+        levels: {'hsk3': 1},
+        sourceId: 'opencidian-17873f1',
+      ),
+    ];
+  }
+
+  @override
+  Future<DictionaryDetail> detail(String vocabId) async =>
+      const DictionaryDetail(
+        item: DictionaryItem(
+          vocabId: 'ocd-test',
+          hanzi: '学习',
+          pinyin: 'xué xí',
+          meaningVi: 'học tập',
+          levels: {'hsk3': 1},
+          sourceId: 'opencidian-17873f1',
+        ),
+        traditional: '學習',
+        pinyinNumeric: 'xue2 xi2',
+        meaningViSenses: ['học tập'],
+        examples: [],
+        license: 'CC-BY-SA-4.0',
+        attribution: 'OpenCidian by Perxel',
+      );
+}
+
+class FakeSavedWordRepository implements SavedWordRepository {
+  final saved = <String>{};
+  bool fail = false;
+
+  @override
+  Future<bool> isSaved(String expectedUid, String vocabId) async =>
+      saved.contains(vocabId);
+
+  @override
+  Future<List<SavedWord>> list(String expectedUid) async {
+    if (fail) throw StateError('Mất kết nối thử nghiệm');
+    return saved
+        .map(
+          (id) => SavedWord(
+            vocabId: id,
+            savedAt: DateTime.utc(2026),
+            masteryLevel: 0,
+          ),
+        )
+        .toList();
+  }
+
+  @override
+  Future<void> remove(String expectedUid, String vocabId) async {
+    if (fail) throw StateError('Mất kết nối thử nghiệm');
+    saved.remove(vocabId);
+  }
+
+  @override
+  Future<void> save(String expectedUid, String vocabId) async {
+    if (fail) throw StateError('Mất kết nối thử nghiệm');
+    saved.add(vocabId);
+  }
+}
+
 void main() {
-  testWidgets('home navigates to a clearly marked unfinished feature', (
+  testWidgets('dictionary searches and opens source-aware detail', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -88,6 +167,7 @@ void main() {
     final repository = FakeAuthRepository(
       const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
     );
+    final savedWords = FakeSavedWordRepository();
     addTearDown(repository.dispose);
     await tester.pumpWidget(
       ProviderScope(
@@ -96,6 +176,10 @@ void main() {
           userProfileRepositoryProvider.overrideWithValue(
             FakeUserProfileRepository(),
           ),
+          dictionaryRepositoryProvider.overrideWithValue(
+            FakeDictionaryRepository(),
+          ),
+          savedWordRepositoryProvider.overrideWithValue(savedWords),
         ],
         child: const HanLearnApp(),
       ),
@@ -106,10 +190,23 @@ void main() {
     await tester.tap(find.text('Tra từ').first);
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('Chức năng sẽ được triển khai ở Phase 03.'),
-      findsOneWidget,
+    await tester.enterText(find.byType(TextField), '学习');
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TextField),
+        matching: find.byType(IconButton),
+      ),
     );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('学习  xué xí'), findsOneWidget);
+    await tester.tap(find.textContaining('学习  xué xí'));
+    await tester.pumpAndSettle();
+    expect(find.text('Phồn thể: 學習'), findsOneWidget);
+    expect(find.textContaining('OpenCidian'), findsWidgets);
+    await tester.tap(find.text('Lưu từ'));
+    await tester.pumpAndSettle();
+    expect(savedWords.saved, contains('ocd-test'));
+    expect(find.text('Bỏ lưu'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
@@ -136,6 +233,82 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationRail), findsOneWidget);
+  });
+
+  testWidgets('dictionary shows empty and retryable error states', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository(
+      const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
+    );
+    final dictionary = FakeDictionaryRepository();
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          userProfileRepositoryProvider.overrideWithValue(
+            FakeUserProfileRepository(),
+          ),
+          dictionaryRepositoryProvider.overrideWithValue(dictionary),
+          savedWordRepositoryProvider.overrideWithValue(
+            FakeSavedWordRepository(),
+          ),
+        ],
+        child: const HanLearnApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tra từ').first);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'none');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Không tìm thấy mục từ'), findsOneWidget);
+
+    dictionary.fail = true;
+    await tester.enterText(find.byType(TextField), '学习');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Không thể tra từ'), findsOneWidget);
+    dictionary.fail = false;
+    await tester.tap(find.text('Thử lại'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('学习  xué xí'), findsOneWidget);
+  });
+
+  testWidgets('saved words lists and removes an idempotent reference', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository(
+      const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
+    );
+    final savedWords = FakeSavedWordRepository()..saved.add('ocd-test');
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          userProfileRepositoryProvider.overrideWithValue(
+            FakeUserProfileRepository(),
+          ),
+          dictionaryRepositoryProvider.overrideWithValue(
+            FakeDictionaryRepository(),
+          ),
+          savedWordRepositoryProvider.overrideWithValue(savedWords),
+        ],
+        child: const HanLearnApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Từ đã lưu').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('学习  xué xí'), findsOneWidget);
+    await tester.tap(find.byTooltip('Bỏ lưu 学习'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bạn chưa lưu từ nào.'), findsOneWidget);
+    expect(savedWords.saved, isEmpty);
   });
 
   testWidgets('sign in and sign out update protected routes', (tester) async {
