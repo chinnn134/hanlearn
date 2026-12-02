@@ -7,13 +7,20 @@ class AppShell extends StatelessWidget {
   final String currentPath;
   final Widget child;
 
-  static const _paths = ['/', '/dictionary', '/saved-words', '/progress'];
-  static const _labels = ['Home', 'Tra từ', 'Từ đã lưu', 'Ôn tập'];
+  static const _paths = [
+    '/',
+    '/dictionary',
+    '/saved-words',
+    '/progress',
+    '/hsk-practice',
+  ];
+  static const _labels = ['Home', 'Tra từ', 'Từ đã lưu', 'Ôn tập', 'Luyện đề'];
   static const _icons = [
     Icons.home_outlined,
     Icons.search,
     Icons.bookmark_outline,
     Icons.bar_chart_outlined,
+    Icons.assignment_outlined,
   ];
 
   int get _selectedIndex {
@@ -28,6 +35,7 @@ class AppShell extends StatelessWidget {
     '/flashcards' => 'Flashcard',
     '/quiz' => 'Quiz',
     '/progress' => 'Ôn hôm nay',
+    '/hsk-practice' => 'Luyện đề HSK',
     '/scanner' => 'Scanner',
     '/profile' => 'Hồ sơ',
     '/settings' => 'Cài đặt',
@@ -37,19 +45,69 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 800;
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_title),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                '汉',
+                style: TextStyle(
+                  color: colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Flexible(child: Text(_title, overflow: TextOverflow.ellipsis)),
+          ],
+        ),
         actions: [
-          IconButton(
-            tooltip: 'Scanner',
-            onPressed: () => context.go('/scanner'),
-            icon: const Icon(Icons.document_scanner_outlined),
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: IconButton(
+              tooltip: 'Scanner',
+              onPressed: () => context.go('/scanner'),
+              style: IconButton.styleFrom(
+                backgroundColor: currentPath == '/scanner'
+                    ? colorScheme.primaryContainer
+                    : colorScheme.surfaceContainer,
+              ),
+              icon: Icon(
+                Icons.document_scanner_outlined,
+                color: currentPath == '/scanner'
+                    ? colorScheme.primary
+                    : colorScheme.onSurfaceVariant,
+              ),
+            ),
           ),
-          IconButton(
-            tooltip: 'Hồ sơ',
-            onPressed: () => context.go('/profile'),
-            icon: const Icon(Icons.person_outline),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton(
+              tooltip: 'Hồ sơ',
+              onPressed: () => context.go('/profile'),
+              style: IconButton.styleFrom(
+                backgroundColor: currentPath == '/profile'
+                    ? colorScheme.primaryContainer
+                    : colorScheme.surfaceContainer,
+              ),
+              icon: Icon(
+                Icons.person_outline,
+                color: currentPath == '/profile'
+                    ? colorScheme.primary
+                    : colorScheme.onSurfaceVariant,
+              ),
+            ),
           ),
         ],
       ),
@@ -59,6 +117,7 @@ class AppShell extends StatelessWidget {
                 NavigationRail(
                   selectedIndex: _selectedIndex,
                   labelType: NavigationRailLabelType.all,
+                  leading: const SizedBox(height: 8),
                   destinations: [
                     for (var i = 0; i < _paths.length; i++)
                       NavigationRailDestination(
@@ -75,16 +134,23 @@ class AppShell extends StatelessWidget {
           : child,
       bottomNavigationBar: wide
           ? null
-          : NavigationBar(
-              selectedIndex: _selectedIndex,
-              destinations: [
-                for (var i = 0; i < _paths.length; i++)
-                  NavigationDestination(
-                    icon: Icon(_icons[i]),
-                    label: _labels[i],
-                  ),
-              ],
-              onDestinationSelected: (index) => context.go(_paths[index]),
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(color: colorScheme.outlineVariant),
+                ),
+              ),
+              child: NavigationBar(
+                selectedIndex: _selectedIndex,
+                destinations: [
+                  for (var i = 0; i < _paths.length; i++)
+                    NavigationDestination(
+                      icon: Icon(_icons[i]),
+                      label: _labels[i],
+                    ),
+                ],
+                onDestinationSelected: (index) => context.go(_paths[index]),
+              ),
             ),
     );
   }

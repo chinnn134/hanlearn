@@ -1,3 +1,4 @@
+import sqlite3
 from pathlib import Path
 from unittest.mock import patch
 
@@ -169,3 +170,24 @@ def test_dictionary_detail_has_traceable_source_and_not_found() -> None:
     assert "OpenCidian" in payload["attribution"]
     assert missing.status_code == 404
     assert missing.json()["detail"]["code"] == "NOT_FOUND"
+
+
+def test_release_corpus_count_and_optional_hsk_contract() -> None:
+    with sqlite3.connect(DATABASE) as connection:
+        total = connection.execute("SELECT COUNT(*) FROM vocabulary").fetchone()[0]
+        without_hsk = connection.execute(
+            "SELECT COUNT(*) FROM vocabulary WHERE levels_json = '{}'"
+        ).fetchone()[0]
+        optional_hsk_id = connection.execute(
+            "SELECT vocab_id FROM vocabulary WHERE levels_json = '{}' "
+            "ORDER BY hanzi, pinyin_numeric, vocab_id LIMIT 1"
+        ).fetchone()[0]
+
+    with authenticated_client() as client:
+        detail = client.get(f"/api/v1/dictionary/{optional_hsk_id}")
+
+    assert total == 12_000
+    assert without_hsk == 227
+    assert detail.status_code == 200
+    assert detail.json()["levels"] == {}
+    assert "levels" not in detail.json()["sourceRefs"]

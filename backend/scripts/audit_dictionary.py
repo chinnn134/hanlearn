@@ -17,7 +17,9 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def audit(database: Path, output: Path) -> dict[str, Any]:
+def audit(
+    database: Path, output: Path, artifact_path: str | None = None
+) -> dict[str, Any]:
     with sqlite3.connect(f"file:{database.as_posix()}?mode=ro", uri=True) as connection:
         rows = connection.execute(
             """
@@ -29,9 +31,10 @@ def audit(database: Path, output: Path) -> dict[str, Any]:
             """
         ).fetchall()
 
-    entries: list[dict[str, Any]] = []
+    accepted_vocab_ids: list[str] = []
+    flagged_entries: list[dict[str, Any]] = []
     flag_counts: Counter[str] = Counter()
-    for index, row in enumerate(rows):
+    for row in rows:
         (
             vocab_id,
             source_entry_id,
@@ -50,6 +53,13 @@ def audit(database: Path, output: Path) -> dict[str, Any]:
         levels = json.loads(levels_json)
         examples = json.loads(examples_json)
         refs = json.loads(refs_json)
+        hsk_optional = isinstance(levels, dict) and set(levels).issubset(
+            {"hsk2", "hsk3"}
+        )
+        if hsk_optional and "hsk2" in levels:
+            hsk_optional = isinstance(levels["hsk2"], int) and 1 <= levels["hsk2"] <= 6
+        if hsk_optional and "hsk3" in levels:
+            hsk_optional = isinstance(levels["hsk3"], int) and 1 <= levels["hsk3"] <= 7
         checks = {
             "identity": bool(vocab_id and source_entry_id),
             "headword": bool(hanzi and traditional),
@@ -57,7 +67,7 @@ def audit(database: Path, output: Path) -> dict[str, Any]:
             "vietnameseSenses": bool(senses)
             and meaning_vi == "; ".join(senses)
             and all(isinstance(sense, str) and sense.strip() for sense in senses),
-            "verifiedLevel": isinstance(levels.get("hsk3"), int),
+            "hskOptional": hsk_optional,
             "sourceTraceable": source_id == "opencidian-17873f1"
             and bool(refs.get("entry"))
             and bool(refs.get("meaningVi")),
@@ -77,54 +87,51 @@ def audit(database: Path, output: Path) -> dict[str, Any]:
             flags.append("many_senses")
         for flag in flags:
             flag_counts[flag] += 1
-        entries.append(
-            {
-                "vocabId": vocab_id,
-                "sourceEntryId": source_entry_id,
-                "decision": "accepted",
-                "checks": checks,
-                "flags": flags,
-                "inManualSpotCheck": index % 5 == 0,
-            }
-        )
+        accepted_vocab_ids.append(vocab_id)
+        if flags:
+            flagged_entries.append(
+                {
+                    "vocabId": vocab_id,
+                    "sourceEntryId": source_entry_id,
+                    "flags": flags,
+                }
+            )
 
     report: dict[str, Any] = {
-        "schemaVersion": 1,
-        "issue": "HL-03-08",
-        "reviewedAt": "2026-11-21",
+        "schemaVersion": 2,
+        "issue": "HL-11-01",
+        "reviewedAt": "2026-11-29",
         "reviewedBy": "Codex solo repository audit",
         "reviewIndependence": "not_an_independent_human_or_linguistic_expert_review",
         "method": {
             "fullCoverage": (
-                "Deterministic source, schema, identity, Vietnamese-sense, HSK, "
-                "examples-policy and provenance checks for every candidate."
+                "Deterministic source, schema, identity, Vietnamese-sense, optional-"
+                "HSK, examples-policy and provenance checks for every candidate."
             ),
             "manualSpotCheck": (
-                "Every fifth entry in deterministic Hanzi/Pinyin order (100 of 500) "
-                "was visually inspected for readable Vietnamese and plausible "
-                "headword/Pinyin alignment."
+                "No new manual linguistic spot-check is claimed for the expanded "
+                "corpus; every record receives automated structural/provenance checks."
             ),
             "canonicalFieldsGeneratedByAi": False,
             "limitation": (
-                "This is the solo project review allowed by the baseline plan, not "
-                "a claim of independent expert linguistic certification."
+                "This is an automated repository audit, not a claim of manual or "
+                "independent expert linguistic certification."
             ),
         },
         "candidateArtifact": {
-            "path": database.as_posix(),
+            "path": artifact_path or database.as_posix(),
             "sha256": sha256_file(database),
-            "entries": len(entries),
+            "entries": len(accepted_vocab_ids),
         },
         "summary": {
-            "accepted": len(entries),
+            "accepted": len(accepted_vocab_ids),
             "corrected": 0,
             "rejected": 0,
-            "manualSpotChecked": sum(
-                1 for entry in entries if entry["inManualSpotCheck"]
-            ),
+            "manualSpotChecked": 0,
             "flagCounts": dict(sorted(flag_counts.items())),
         },
-        "entries": entries,
+        "acceptedVocabIds": accepted_vocab_ids,
+        "flaggedEntries": flagged_entries,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
@@ -140,10 +147,14 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--database", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--artifact-path",
+        help="Stable repository path recorded in the manifest instead of a temp path",
+    )
     return parser.parse_args()
 
 
 if __name__ == "__main__":
     args = parse_args()
-    result = audit(args.database, args.output)
+    result = audit(args.database, args.output, args.artifact_path)
     print(json.dumps(result["summary"], ensure_ascii=False, indent=2))

@@ -83,6 +83,36 @@ service cloud.firestore {
         && data.wordIds.size() == data.totalQuestions;
     }
 
+    function validHskExamResult(data) {
+      return data.keys().hasAll([
+          'examId', 'examTitle', 'level', 'skill', 'score', 'totalQuestions',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'examId', 'examTitle', 'level', 'skill', 'score', 'totalQuestions',
+          'createdAt', 'answers'
+        ])
+        && data.examId is string
+        && data.examId.size() > 0
+        && data.examId.size() <= 128
+        && data.examTitle is string
+        && data.examTitle.size() > 0
+        && data.examTitle.size() <= 160
+        && data.level is int
+        && data.level >= 1
+        && data.level <= 6
+        && data.skill in ['reading', 'writing']
+        && data.score is int
+        && data.totalQuestions is int
+        && data.totalQuestions > 0
+        && data.totalQuestions <= 200
+        && data.score >= 0
+        && data.score <= data.totalQuestions
+        && data.createdAt is timestamp
+        && data.createdAt == request.time
+        && (!('answers' in data) || (data.answers is map && data.answers.size() <= 200));
+    }
+
     match /users/{uid} {
       allow get: if isOwner(uid);
       allow list, delete: if false;
@@ -126,6 +156,12 @@ service cloud.firestore {
     match /users/{uid}/quiz_results/{resultId} {
       allow get, list: if isOwner(uid);
       allow create: if isOwner(uid) && validQuizResult(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /users/{uid}/hsk_exam_results/{resultId} {
+      allow get, list: if isOwner(uid);
+      allow create: if isOwner(uid) && validHskExamResult(request.resource.data);
       allow update, delete: if false;
     }
 

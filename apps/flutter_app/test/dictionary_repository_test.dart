@@ -32,6 +32,19 @@ class TokenAuthRepository implements AuthRepository {
 }
 
 void main() {
+  test('dictionary item accepts missing optional HSK levels', () {
+    final item = DictionaryItem.fromJson({
+      'vocabId': 'ocd-without-hsk',
+      'hanzi': '㐄',
+      'pinyin': 'kuà',
+      'meaningVi': 'thành phần trong chữ Hán',
+      'levels': <String, dynamic>{},
+      'sourceId': 'opencidian-17873f1',
+    });
+
+    expect(item.levels, isEmpty);
+  });
+
   test(
     'API repository sends Firebase token and decodes search results',
     () async {

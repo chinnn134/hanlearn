@@ -47,3 +47,13 @@ Manifest tối thiểu: `image_id`, `path_or_private_ref`, `sha256`, `source_typ
 - Chưa xác nhận điều kiện lưu ảnh của OCR service ngoài; phải kiểm trước khi gửi ảnh người dùng ở Phase 09.
 
 Các khoản trên là cổng việc thực, không được báo đã có dataset hoặc chất lượng OCR. Nếu nguồn/giấy phép thay đổi, rà lại nguồn trước import và cập nhật tài liệu này, plan và backlog.
+
+## 4. Cập nhật Phase 11 — corpus mở rộng
+
+Mục tiêu seed 300–500 ở trên là baseline lịch sử của Phase 03. `HL-11-01` thay thế giới hạn runtime bằng corpus 12.000 mục từ cùng OpenCidian commit pin:
+
+- 11.773 mục có ít nhất một mapping HSK hợp lệ;
+- 227 mục thiếu HSK nhưng có Hanzi, Pinyin và nghĩa Việt hợp lệ;
+- HSK là metadata tùy chọn (`levels={}` khi thiếu), không được AI suy đoán;
+- toàn bộ 12.000 mục qua audit tự động schema/provenance và rebuild checksum;
+- phần mở rộng chưa được review ngôn ngữ thủ công hoặc chuyên gia độc lập.

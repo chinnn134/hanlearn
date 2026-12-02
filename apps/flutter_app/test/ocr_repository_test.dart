@@ -143,6 +143,28 @@ void main() {
     expect(auth.requests, isEmpty);
   });
 
+  test('OCR rejects oversized image before token or network access', () async {
+    final auth = OcrTokenAuthRepository();
+    final repository = ApiOcrRepository(
+      auth,
+      MockClient((_) async => http.Response('{}', 200)),
+      'https://api.example',
+    );
+    final oversized = SelectedImage(
+      bytes: Uint8List(4 * 1000 * 1000 + 1),
+      fileName: 'large.png',
+      mimeType: 'image/png',
+      width: 1,
+      height: 1,
+    );
+
+    await expectLater(
+      repository.recognize(oversized),
+      throwsA(isA<OcrApiException>()),
+    );
+    expect(auth.requests, isEmpty);
+  });
+
   test('OCR maps a non-object response to a controlled error', () async {
     final repository = ApiOcrRepository(
       OcrTokenAuthRepository(),

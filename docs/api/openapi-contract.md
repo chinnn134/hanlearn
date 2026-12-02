@@ -65,6 +65,8 @@ Query:
 
 Ví dụ là **hình dạng dữ liệu**, không phải bằng chứng từ đã seed hay giấy phép nguồn. Không có kết quả → `items: []`, không phải lỗi. `nextCursor` null khi hết trang. Phase 03 chuẩn hóa Pinyin dấu/số/không dấu, có/không khoảng trắng theo `dictionary-corpus-decision.md`; thứ tự exact Hanzi → prefix Hanzi → exact Pinyin → prefix Pinyin và tie-break ổn định. Backend không dùng LLM để điền mục từ vắng mặt.
 
+`levels` luôn là object: chỉ chứa `hsk2`/`hsk3` khi nguồn có mapping hợp lệ và trả `{}` khi mục từ có nghĩa Việt hợp lệ nhưng thiếu HSK. Client không được xem HSK là điều kiện để hiển thị hoặc lưu mục từ.
+
 ### `GET /api/v1/dictionary/{vocabId}`
 
 `vocabId`: string ID ổn định từ corpus, URL encoded, dài 1–128 ký tự; không dùng Hanzi làm ID bắt buộc. `200`:
@@ -90,7 +92,7 @@ Ví dụ là **hình dạng dữ liệu**, không phải bằng chứng từ đ�
 }
 ```
 
-`examples` có thể rỗng; chỉ hiện ví dụ có nguồn/xác minh. Không có ID → `404 NOT_FOUND`. `sourceEntryId`, `sourceRefs`, `license` và `attribution` cho phép truy vết corpus pin; UI có thể rút gọn attribution nhưng phải có nơi xem đầy đủ. Không ghi API key hoặc dữ liệu cá nhân vào response.
+`examples` có thể rỗng; chỉ hiện ví dụ có nguồn/xác minh. Khi `levels={}`, `sourceRefs` không có khóa `levels`; provenance của headword và nghĩa Việt vẫn bắt buộc. Không có ID → `404 NOT_FOUND`. `sourceEntryId`, `sourceRefs`, `license` và `attribution` cho phép truy vết corpus pin; UI có thể rút gọn attribution nhưng phải có nơi xem đầy đủ. Không ghi API key hoặc dữ liệu cá nhân vào response.
 
 ## 5. OCR và AI — contract chuẩn bị, service thật ở cuối
 

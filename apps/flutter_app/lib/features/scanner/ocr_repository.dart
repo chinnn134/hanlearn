@@ -122,6 +122,11 @@ class ApiOcrRepository implements OcrRepository {
         'OCR chỉ nhận JPEG hoặc PNG. Hãy chọn ảnh khác.',
       );
     }
+    if (image.bytes.length > 4 * 1000 * 1000) {
+      throw const OcrApiException(
+        'Ảnh vượt quá 4 MB. Hãy chọn ảnh nhỏ hơn hoặc chuyển sang JPEG.',
+      );
+    }
     var token = await _auth.getIdToken();
     var response = await _send(image, token);
     if (response.statusCode == 401) {

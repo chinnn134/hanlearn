@@ -13,6 +13,7 @@
 
 # Python
 .venv/
+.venv-ocr/
 venv/
 __pycache__/
 *.py[cod]
@@ -22,6 +23,7 @@ __pycache__/
 .coverage
 htmlcov/
 *.egg-info/
+.vercel/
 
 # Flutter / Dart build and generated local state
 **/.dart_tool/

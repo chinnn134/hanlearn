@@ -9,6 +9,7 @@ import '../../features/auth/settings_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/dictionary/dictionary_page.dart';
 import '../../features/dictionary/saved_words_page.dart';
+import '../../features/hsk_practice/hsk_practice_page.dart';
 import '../../features/learning/flashcard_page.dart';
 import '../../features/learning/quiz_page.dart';
 import '../../features/learning/today_review_page.dart';
@@ -87,6 +88,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/progress',
             builder: (context, state) => const TodayReviewPage(),
+          ),
+          GoRoute(
+            path: '/hsk-practice',
+            builder: (context, state) => const HskPracticePage(),
           ),
           GoRoute(
             path: '/scanner',

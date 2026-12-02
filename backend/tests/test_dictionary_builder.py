@@ -48,6 +48,18 @@ def test_pinyin_and_entry_normalization_are_stable() -> None:
     assert entry["vocabId"] == stable_vocab_id("学习|學習|xue2 xi2")
 
 
+def test_hsk_is_optional_when_vietnamese_senses_are_valid() -> None:
+    raw = sample_entry("词典|詞典|ci2 dian3", "词典", "cí diǎn", "ci2 dian3")
+    raw.pop("hsk")
+
+    entry, reason = normalize_entry(raw)
+
+    assert reason is None
+    assert entry is not None
+    assert entry["levels"] == {}
+    assert "levels" not in entry["sourceRefs"]
+
+
 def test_builder_is_idempotent_and_writes_expected_rows(tmp_path: Path) -> None:
     source = tmp_path / "entries.jsonl"
     source.write_text(
@@ -93,13 +105,15 @@ def test_builder_is_idempotent_and_writes_expected_rows(tmp_path: Path) -> None:
 
 
 def test_audit_manifest_can_lock_an_idempotent_build(tmp_path: Path) -> None:
+    no_hsk = sample_entry("词典|詞典|ci2 dian3", "词典", "cí diǎn", "ci2 dian3")
+    no_hsk.pop("hsk")
     source = tmp_path / "entries.jsonl"
     source.write_text(
         "\n".join(
             json.dumps(item, ensure_ascii=False)
             for item in [
                 sample_entry("学习|學習|xue2 xi2", "学习", "xué xí", "xue2 xi2"),
-                sample_entry("爱|愛|ai4", "爱", "ài", "ai4"),
+                no_hsk,
             ]
         )
         + "\n",
@@ -124,7 +138,7 @@ def test_audit_manifest_can_lock_an_idempotent_build(tmp_path: Path) -> None:
     report = build(source, meta, release, tmp_path / "release.json", 2, review)
 
     assert report["quality"]["soloCorpusAudit"] is True
-    assert report["quality"]["manualSpotChecked"] == 1
+    assert report["quality"]["manualSpotChecked"] == 0
     assert (
         hashlib.sha256(candidate.read_bytes()).digest()
         == hashlib.sha256(release.read_bytes()).digest()
