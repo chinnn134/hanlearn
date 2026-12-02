@@ -1,6 +1,6 @@
 # HanLearn AI
 
-HanLearn dùng **một codebase Flutter** cho Web và Android, cùng backend **Python/FastAPI**. Phase 01 cung cấp khung ứng dụng và health check. Các màn Auth, từ điển, học tập, OCR và AI đang được triển khai theo từng phase; nút đăng nhập hiện là điều hướng mẫu có nhãn rõ, chưa xác thực người dùng.
+HanLearn dùng **một codebase Flutter** cho Web và Android, cùng backend **Python/FastAPI**. Phase 02 đã hoàn tất đăng ký, đăng nhập email/mật khẩu, duy trì phiên, đăng xuất và hồ sơ Firestore; luồng đã được kiểm chứng trên Emulator lẫn Firebase project thật cho cả hai nền tảng. Từ điển, học tập, OCR và AI được triển khai theo các phase tiếp theo.
 
 ## Yêu cầu môi trường
 
@@ -33,7 +33,32 @@ flutter pub get --enforce-lockfile
 flutter run -d chrome --web-port=3000
 ```
 
-Mở `http://localhost:3000`. `.env.example` cho phép origin này qua CORS. Có thể chạy Web riêng mà chưa mở backend vì UI Phase 01 chưa gọi API. Khi API client được thêm, URL backend công khai sẽ truyền qua `--dart-define=API_BASE_URL=http://127.0.0.1:8000`; biến này hiện chưa được ứng dụng đọc.
+Mở `http://localhost:3000`. `.env.example` cho phép origin này qua CORS. Lệnh mặc định dùng Firebase project `hanlearn-7553f` qua `lib/firebase_options.dart`. Backend Python có thể chạy riêng vì UI chưa gọi API. Khi API client được thêm, URL backend công khai sẽ truyền qua `--dart-define=API_BASE_URL=http://127.0.0.1:8000`; biến này hiện chưa được ứng dụng đọc.
+
+### Firebase Emulator trong Phase 02
+
+Phase 02 đang triển khai. Để thử đăng ký/đăng nhập bằng Firebase Auth Emulator, mở terminal ở thư mục gốc:
+
+```powershell
+firebase emulators:start --only 'auth,firestore' --project demo-hanlearn
+```
+
+Trong terminal Flutter, thêm `--dart-define=USE_FIREBASE_EMULATOR=true` vào `flutter run` hoặc `flutter build`. Cùng codebase dùng `localhost` cho Web và `10.0.2.2` cho Android Emulator. `firebase/firestore.rules` cho owner đọc/tạo/sửa `users/{uid}`, tài khoản đăng nhập đọc `vocabulary`; các collection khác vẫn bị từ chối. Demo project không chứa dữ liệu Firebase production và không cần đăng nhập Firebase CLI.
+
+Test Rules tự động khi Firestore Emulator đang chạy:
+
+```powershell
+npm ci --prefix firebase
+npm --prefix firebase run test:rules
+```
+
+Bộ test dùng project demo riêng, hai UID và guest, không tạo tài khoản thật. Widget test Flutter kiểm tra lỗi tải hồ sơ và thử lại. Job `firestore-rules` trong CI chạy bộ test này bằng Emulator; kết quả hosted chỉ có sau khi workflow chạy trên GitHub.
+
+Web và Android app đã đăng ký trong Firebase project `hanlearn-7553f`; FlutterFire tạo `lib/firebase_options.dart` cho hai target. File này chỉ có cấu hình SDK công khai, không chứa service account. `.env` ở gốc dành cho backend và không được Flutter đóng gói. Android dùng package `com.hanlearn.app`. **Email/Password đã bật**. Repository hồ sơ `users/{uid}` đã có; Rules cho owner và từ điển chỉ đọc đã qua test Emulator hai UID, được deploy và đọc lại khớp file repo. Đồng bộ hồ sơ Web ↔ Android hai chiều và cách ly UID đã được nghiệm thu trên production (`docs/testing/phase-02-production-evidence.md`); bằng chứng Emulator ở `docs/testing/phase-02-evidence.md`. Không đưa OCR/AI key vào Flutter.
+
+Máy phát triển có HTTPS inspection có thể cần cài CA tương ứng vào Android emulator. Cấu hình `src/debug` cho phép debug build tin CA do user cài để kiểm thử cục bộ; APK release không mang cấu hình này và vẫn dùng trust store mặc định. Không commit CA vào repository.
+
+Nếu Android build trên Windows báo lỗi Kotlin incremental cache do repo và Pub cache ở hai ổ khác nhau, đặt `PUB_CACHE` cùng ổ với repo trước `flutter pub get` và build (ví dụ `$env:PUB_CACHE='D:\PubCache'`). Máy phát triển này cũng cần `$env:JAVA_TOOL_OPTIONS='-Djavax.net.ssl.trustStoreType=Windows-ROOT'` để Gradle tải Firebase từ Google Maven qua kho chứng chỉ Windows. Đây là cấu hình môi trường cục bộ, không phải yêu cầu của CI Linux.
 
 ## Chạy Flutter Android
 

@@ -1,6 +1,6 @@
 # HanLearn AI — danh sách GitHub Issues cho Kanban
 
-> Phiên bản 1.5 · Nguồn: `plan.md` v1.0 · Phase 00 đã fast-forward vào `main` cục bộ; Phase 01 đạt DoD cục bộ trên `phase/01`, chờ commit issue cuối rồi fast-forward.
+> Phiên bản 1.9 · Nguồn: `plan.md` v1.2 · Phase 00–01 đã fast-forward vào `main` cục bộ; Phase 02 đã đạt DoD trên `phase/02` và chờ commit/fast-forward cục bộ.
 > Thứ tự: **core Phase 00–08 → OCR thật Phase 09 → AI API thật Phase 10 → nghiệm thu Phase 11**.
 > Kiến trúc cố định: **Flutter Web + Flutter Android từ một codebase, backend Python/FastAPI**. Không `git push` nếu người dùng chưa yêu cầu.
 
@@ -13,34 +13,29 @@
 - Ước lượng là **ngày công tham khảo cho solo developer**, có thể sửa theo thực tế. Nếu một hàng vượt 2 ngày, tách issue con trước khi bắt đầu, giữ liên kết với mã gốc.
 - Trợ lý tự tạo branch cục bộ `phase/xx` khi mở phase và tự tạo commit sau mỗi issue hoàn thành; người dùng không cần thao tác Git hộ. Mỗi hàng `HL-xx-yy` tương ứng **đúng một commit mới** trên branch cùng phase; subject chứa `[HL-xx-yy]`. Gộp code, test và tài liệu của issue vào commit đó. Chỉ sau khi cả phase đạt DoD mới fast-forward `main` cục bộ; không push.
 
-**Tiến độ cục bộ:** Phase 00 đã tích hợp `main` cục bộ; `HL-01-01` DONE (`268eff8`), `HL-01-02` DONE (`198a435`), `HL-01-03` DONE (`3a8f350`), `HL-01-04` DONE (`8dd2b9c`), `HL-01-05` DONE (`4e1808a`). `HL-01-06` README đã rà, sẵn sàng commit; Phase 01 đạt DoD cục bộ. Chưa tạo GitHub Issues online, chưa push.
+**Tiến độ cục bộ:** Phase 00–01 đã tích hợp `main` cục bộ; `HL-02-00` DONE (`c7e8731`), `HL-02-01` DONE (`4bddd06`), `HL-02-02` DONE (`af35654`), `HL-02-03` DONE (`2ccefe3`), `HL-02-04` DONE (`2041c63`), `HL-02-05` DONE (`bda3946`), `HL-02-06` DONE (`bc863b4`), `HL-02-07` DONE (`60ebccf`). `HL-02-08` đã đạt tiêu chí production trên Web/Android và sẵn sàng commit; Phase 02 đạt DoD. Chưa tạo GitHub Issues online, chưa push.
 
 Quy trình Git mẫu: từ `main` đã có phase trước, tạo `git switch -c phase/00`; hoàn thành HL-00-01 rồi commit `docs(requirements): write PRD [HL-00-01]`. Sau khi tất cả issue Phase 00 và DoD đạt, chuyển về `main`, chạy `git merge --ff-only phase/00`, rồi mới tạo `phase/01`. Lặp lại đến Phase 11. Nếu fast-forward không thực hiện được, kiểm tra và xử lý lịch sử branch trước; không ép merge hoặc push.
 
 ### Mẫu body khi tạo một issue
 
+```md
 ## Mục tiêu
-
 [Giá trị/đầu ra của issue]
 
 ## Phạm vi
-
 [File/chức năng liên quan; Web, Android, backend Python]
 
 ## Phụ thuộc
-
 [Mã HL-xx-yy hoặc issue #...]
 
 ## Tiêu chí chấp nhận
-
 - [ ] [Tiêu chí xong trong bảng]
 - [ ] Kiểm tra thực tế và ghi bằng chứng/lệnh test
 - [ ] Trên branch `phase/xx`, cập nhật plan.md/docs liên quan, git add đúng file và tạo một commit duy nhất có mã `[HL-xx-yy]`; không push
 
 ## Ghi chú
-
 [Quyết định, blocker, NOT VERIFIED nếu có]
-
 ```
 
 ## Phase 00 — Yêu cầu và kiến trúc
@@ -73,16 +68,19 @@ Milestone `Phase-01`; label chung `phase-01`. **DoD:** Flutter Web, Flutter Andr
 
 ## Phase 02 — Firebase Auth, Firestore và Rules
 
-Milestone `Phase-02`; label chung `phase-02`, `firebase`. **DoD:** login/logout, dữ liệu riêng theo UID, đồng bộ Web/Android, A không truy cập B.
+Milestone `Phase-02`; label chung `phase-02`, `firebase`. **DoD:** login/logout, dữ liệu riêng theo UID, đồng bộ Web/Android, A không truy cập B. Bằng chứng Emulator cho các issue không tự đóng cổng production của phase; provider, Rules và luồng hai target trên project thật phải được kiểm tra trước khi chuyển phase.
 
 | ID | Tiêu đề issue | Phụ thuộc | Ước lượng | Tiêu chí xong / bằng chứng |
 |---|---|---|---:|---|
-| HL-02-01 | Cấu hình Firebase cho Flutter Web và Android | HL-01-06 | 1.5 | Cả hai target kết nối đúng project/môi trường; cấu hình không lộ service account. |
+| HL-02-00 | Chuẩn bị Firebase Emulator và bootstrap Flutter Web/Android | HL-01-06 | 1 | Auth/Firestore Emulator chạy với demo project; Flutter Web/Android build, Android mở app không lỗi khởi tạo; Rules local mặc định từ chối. Không tính là kết nối project thật. |
+| HL-02-01 | Cấu hình Firebase project thật cho Flutter Web và Android | HL-02-00 | 1.5 | Cả hai target kết nối đúng project `hanlearn-7553f`/môi trường; có App ID/API key/metadata từng target; không lộ service account. Emulator local không thay bằng chứng project thật. |
 | HL-02-02 | Làm đăng nhập, đăng xuất và auth persistence | HL-02-01 | 2 | Ít nhất một login method, logout, loading/error hoạt động trên Web và Android. |
 | HL-02-03 | Tạo user document và repository dữ liệu cá nhân | HL-02-02 | 1.5 | `users/{uid}` tạo idempotent, dùng Firestore Timestamp; read/write đúng UID. |
 | HL-02-04 | Viết Firestore Rules cho users và từ điển chung | HL-02-03 | 1.5 | Rules giới hạn UID/field/type; vocabulary client chỉ đọc; mặc định từ chối truy cập không hợp lệ. |
 | HL-02-05 | Test Rules hai tài khoản và lỗi mạng | HL-02-04 | 1.5 | Emulator tests chứng minh A không đọc/ghi B; retry/error states được kiểm tra. |
 | HL-02-06 | Kiểm chứng đồng bộ Auth/Firestore hai nền tảng | HL-02-05 | 1 | Cùng UID đọc dữ liệu trên Flutter Web và Android; ghi bằng chứng và DoD. |
+| HL-02-07 | Deploy và xác minh Firestore Rules trên project thật | HL-02-06 | 0.5 | Rules trong repo qua Emulator tests, deploy lên `hanlearn-7553f`, đọc lại release trùng nội dung repo; guest bị từ chối; ghi bằng chứng và không push. |
+| HL-02-08 | Nghiệm thu Auth và đồng bộ Web/Android trên project thật | HL-02-07 | 1 | Email/Password được bật; Web/Android đăng nhập, cùng UID đồng bộ hồ sơ, UID khác bị từ chối trên `hanlearn-7553f`; ghi bằng chứng production và giữ bí mật tài khoản thử nghiệm. |
 
 ## Phase 03 — Từ điển, nhập tay và lưu từ
 
@@ -95,7 +93,7 @@ Milestone `Phase-03`; label chung `phase-03`, `dictionary`. **DoD:** nhập/dán
 | HL-03-03 | Làm API search Hanzi/Pinyin | HL-03-02 | 1.5 | Backend Python search có giới hạn/phân trang và xử lý không tìm thấy; API tests pass. |
 | HL-03-04 | Làm API detail mục từ và nguồn dữ liệu | HL-03-02 | 1 | Detail trả mục từ/nguồn đúng contract; API tests pass. |
 | HL-03-05 | Làm UI nhập/dán chữ và kết quả tra | HL-03-03, HL-03-04 | 2 | Web và Android nhập/chọn chữ, tra, xem Hanzi/Pinyin/nghĩa/ví dụ; empty/error rõ. |
-| HL-03-06 | Làm lưu/bỏ lưu từ không trùng | HL-03-05 | 2 | Saved Words trên hai target; Firestore không có bản lưu trùng; offline/error hợp lý. |
+| HL-03-06 | Làm lưu/bỏ lưu từ không trùng | HL-03-05 | 2 | Saved Words trên hai target; Firestore không có bản lưu trùng; Rules cho `saved_words` giới hạn UID/field/type; offline/error hợp lý. |
 | HL-03-07 | Kiểm thử luồng nhập tay → tra → lưu | HL-03-06 | 1 | Widget/repository/API tests và demo Web/Android; TTS chỉ thêm nếu đã có giải pháp tin cậy. |
 
 ## Phase 04 — Flashcard, Quiz và lịch ôn
