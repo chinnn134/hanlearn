@@ -1,6 +1,6 @@
 # HanLearn AI — kế hoạch thực thi
 
-> Phiên bản 2.3, cập nhật 2026-11-22 theo CR-001 đến CR-007; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–07 đã đạt DoD cục bộ; không push.
+> Phiên bản 2.4, cập nhật 2026-11-22 theo CR-001 đến CR-007; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–08 đã đạt DoD cục bộ; không push.
 
 ## 1. Mục tiêu và thay đổi thứ tự
 
@@ -29,10 +29,10 @@ Sản phẩm cuối: đăng nhập → chụp/tải ảnh chữ Hán giản th�
 | 03 | Từ điển, nhập tay, lưu từ | 02 | Nhập/dán → tra → lưu/bỏ lưu | DONE |
 | 04 | Flashcard, Quiz, lịch ôn | 03 | Học → quiz → lịch ôn | DONE |
 | 05 | Dashboard, lịch sử học, UX | 02–04 | Luồng học core liền mạch | DONE |
-| 06 | UI ảnh và contract OCR/AI | 00–05 | Image picker/preview, adapter, chưa có OCR/AI thật | IN PROGRESS |
-| 07 | Kiểm thử core, bảo mật | 01–06 | E2E nhập tay, Rules, Web/Android | NOT STARTED |
-| 08 | Build và demo bản core | 07 | Web/APK core, hướng dẫn chạy và giới hạn | NOT STARTED |
-| 09 | **Tích hợp OCR thật** | 06, 08; service sẵn | Ảnh → OCR → sửa → tra/lưu; CER/latency | NOT STARTED |
+| 06 | UI ảnh và contract OCR/AI | 00–05 | Image picker/preview, adapter, chưa có OCR/AI thật | DONE |
+| 07 | Kiểm thử core, bảo mật | 01–06 | E2E nhập tay, Rules, Web/Android | DONE |
+| 08 | Build và demo bản core | 07 | Web/APK core, hướng dẫn chạy và giới hạn | DONE |
+| 09 | **Tích hợp OCR thật** | 06, 08; service sẵn | Ảnh → OCR → sửa → tra/lưu; CER/latency | BLOCKED — chờ service thật |
 | 10 | **Tích hợp AI API thật** | 03, 08; key/service sẵn | Giải thích, validation/quota/fallback/rubric | NOT STARTED |
 | 11 | Nghiệm thu cuối, báo cáo, release | 09, 10 | E2E đầy đủ, thực nghiệm, hồ sơ bảo vệ | NOT STARTED |
 
@@ -116,10 +116,10 @@ Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 
 
 ### Phase 08 — Build/demo core
 
-- [ ] Build Flutter Web/APK, smoke test bản build thật với backend/Firebase core.
-- [ ] README install/run/test, backend URL cho Web/emulator/thiết bị, demo nhập tay và giới hạn OCR/AI.
-- [ ] Chọn hosting backend phù hợp hoặc demo local, HTTPS/CORS/secrets nếu public; changelog core, chưa tag `v1.0.0-mvp`.
-- **DoD:** bản core Flutter Web, Flutter Android APK và backend Python đều chạy/demo tái lập, giao tiếp đúng, giới hạn rõ; chưa phải nghiệm thu MVP cuối.
+- [x] Build Flutter Web/APK: Web release PASS Chrome profile sạch; Android debug APK local-demo clean install/login/sync/search PASS trên API 35.
+- [x] README + `docs/demo/core-local-demo.md` có install/run/test, URL Web/emulator/thiết bị, bốn terminal, kịch bản nhập tay và giới hạn OCR/AI.
+- [x] Đã chọn **demo local** cho core, ghi điều kiện HTTPS/CORS/secrets nếu public, chốt `CHANGELOG.md`/release notes; app mang phiên bản `0.8.0+8`, chưa tạo tag và không tag `v1.0.0-mvp`.
+- **DoD: ĐẠT.** Bản core Flutter Web, Flutter Android APK và backend Python chạy/demo tái lập, giao tiếp đúng, giới hạn rõ; nhập tay là luồng chính, OCR/AI thật chưa tích hợp nên chưa phải nghiệm thu MVP cuối. Bằng chứng: `docs/release/core-release-notes.md`.
 
 ### Phase 09 — OCR thật
 
@@ -236,5 +236,9 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-22 | Phase 07 · HL-07-03 | Web release bundle chạy live với FastAPI và Firebase Auth/Firestore Emulator: login → tra/lưu 2 từ → Flashcard → Quiz 1/2 → Dashboard → logout/login giữ đúng 2 saved, 2 learned và kết quả Quiz. Bổ sung widget E2E xác định và backend verifier hỏi Auth Emulator loopback, chỉ cho phép `APP_ENV=local`; production verifier không đổi. Dart format/Flutter analyze sạch, 32/32 Flutter tests; Ruff sạch, 30/30 backend tests. `flutter test --platform chrome` bị runner treo ở `loading` nên không tính PASS; bằng chứng live dùng Chromium và được ghi rõ tại `docs/testing/phase-07-web-e2e.md`. | Commit HL-07-03; tiếp tục `HL-07-04` E2E core trên Android Emulator. |
 | 2026-11-22 | Phase 07 · HL-07-04 | Android 15/API 35 APK debug chạy cùng dữ liệu emulator: login → tra/mở từ đã lưu → Flashcard 2/2 → Quiz 1/2 → Dashboard 2 saved/2 learned → logout/login giữ dữ liệu; Scanner ghi đúng OCR chưa cấu hình. Phát hiện và sửa cleartext chỉ cho debug emulator; release/main không nới. Airplane mode hiện lỗi mạng thân thiện, không lộ exception/URL, tắt airplane rồi retry phục hồi. Flutter analyze sạch, 33/33 tests, APK build/cài PASS. Báo cáo: `docs/testing/phase-07-android-e2e.md`. | Commit HL-07-04; tiếp tục `HL-07-05` tổng hợp matrix/report và gate Phase 07. |
 | 2026-11-22 | Phase 07 · HL-07-05 | Chốt `test-plan.md` và `test-report-core.md`: Flutter format/analyze sạch, 33/33 tests, Web release/Android debug build pass; backend Ruff + 30/30 pytest + pip check pass; Rules 7/7; secrets/log/CORS audit pass. Lần đầu Flutter temp hết chỗ ổ C, rerun với TEMP/TMP task trên D pass toàn bộ. Không còn P0 core; Chrome platform runner là tooling limitation và Phase 08 phải smoke Chrome sạch. OCR/AI thật `NOT VERIFIED`. | Commit HL-07-05, fast-forward `phase/07` vào `main` cục bộ, rồi mở `phase/08`; không push. |
+| 2026-11-22 | Phase 08 · HL-08-01 | Đã fast-forward Phase 07 vào `main` và mở `phase/08`. Web release build chạy trên Chrome 157 profile sạch ở 1440×1000; Login render đúng, có emulator warning. Index/main JS trả 200, FastAPI health `ok`, CORS chỉ cho origin 3002; full authenticated core kế thừa E2E HL-07-03 cùng config. Bằng chứng: `docs/testing/phase-08-web-smoke.md`. | Commit HL-08-01; tiếp tục HL-08-02 build/cài/smoke Android APK core; không push. |
+| 2026-11-22 | Phase 08 · HL-08-02 | Android debug APK local-demo được gỡ/cài sạch trên AVD Android 15/API 35; process mở, Login thành công, hai Saved Words tải lại từ Firestore Emulator và tra `xue` qua FastAPI trả `学习`. Ghi size/SHA-256/version và ranh giới debug-only cleartext tại `docs/testing/phase-08-android-smoke.md`. App-local test state bị xóa khi uninstall; dữ liệu Emulator giữ nguyên. | Commit HL-08-02; tiếp tục HL-08-03 chuẩn bị backend/hướng dẫn demo core; không push. |
+| 2026-11-22 | Phase 08 · HL-08-03 | Chọn backend **local demo** để không tự ý deploy/mở firewall/tạo chi phí cloud. Viết `docs/demo/core-local-demo.md` với setup và 4 terminal Firebase/Backend/Web/Android, kịch bản core, URL Web/Android emulator/thiết bị thật/public; README cập nhật Phase 08. Ghi ràng buộc public: HTTPS, CORS origin cụ thể, production Firebase verifier, secret store, clock; release Android không cleartext. OCR/AI thật vẫn chưa tích hợp. | Commit HL-08-03; tiếp tục HL-08-04 changelog/giới hạn và gate Phase 08; không push. |
+| 2026-11-22 | Phase 08 · HL-08-04 | Định danh bản core `0.8.0-core`, đổi Flutter package/APK thành `0.8.0+8`, thêm `CHANGELOG.md` và `docs/release/core-release-notes.md`. Flutter format/analyze sạch, 33/33 tests; Web release build và HTTP smoke pass; Android debug APK build/cài/mở với version 0.8.0 (code 8); backend Ruff + 30/30 pytest + pip check và Rules 7/7 pass. Ghi rõ nhập tay, local demo, OCR/AI chưa tích hợp và không có tag `v1.0.0-mvp`. | Phase 08 đạt DoD; fast-forward vào `main` cục bộ. Phase 09 `BLOCKED` cho đến khi có OCR service thật; không push. |
 
-**Bước tiếp theo:** commit `HL-07-05`, fast-forward Phase 07 vào `main`, sau đó mở `phase/08`; không push.
+**Bước tiếp theo:** khi người dùng cung cấp OCR service thật (endpoint/auth/response/giới hạn hoặc model nội bộ), mở `phase/09` và thực hiện `HL-09-01`; không push.

@@ -1,6 +1,6 @@
 # HanLearn AI — danh sách GitHub Issues cho Kanban
 
-> Phiên bản 3.4 · Nguồn: `plan.md` v2.3 · Phase 00–07 đã đạt DoD; không push.
+> Phiên bản 3.5 · Nguồn: `plan.md` v2.4 · Phase 00–08 đã đạt DoD; không push.
 > Thứ tự: **core Phase 00–08 → OCR thật Phase 09 → AI API thật Phase 10 → nghiệm thu Phase 11**.
 > Kiến trúc cố định: **Flutter Web + Flutter Android từ một codebase, backend Python/FastAPI**. Không `git push` nếu người dùng chưa yêu cầu.
 
@@ -13,7 +13,7 @@
 - Ước lượng là **ngày công tham khảo cho solo developer**, có thể sửa theo thực tế. Nếu một hàng vượt 2 ngày, tách issue con trước khi bắt đầu, giữ liên kết với mã gốc.
 - Trợ lý tự tạo branch cục bộ `phase/xx` khi mở phase và tự tạo commit sau mỗi issue hoàn thành; người dùng không cần thao tác Git hộ. Mỗi hàng `HL-xx-yy` tương ứng **đúng một commit mới** trên branch cùng phase; subject chứa `[HL-xx-yy]`. Gộp code, test và tài liệu của issue vào commit đó. Chỉ sau khi cả phase đạt DoD mới fast-forward `main` cục bộ; không push.
 
-**Tiến độ cục bộ:** Phase 00–06 đã tích hợp `main` cục bộ. Trên `phase/07`, `HL-07-01` DONE (`ee332ac`), `HL-07-02` DONE (`ae55c76`), `HL-07-03` DONE (`897469a`), `HL-07-04` DONE (`ec8ece4`), `HL-07-05` đã PASS gate và chờ commit/fast-forward. Chưa tạo GitHub Issues online, chưa push.
+**Tiến độ cục bộ:** Phase 00–08 đã hoàn thành cục bộ. `HL-08-01` DONE (`318d970`), `HL-08-02` DONE (`d70eb29`), `HL-08-03` DONE (`300c27d`), `HL-08-04` DONE sau gate/commit cục bộ. Phase 09 `BLOCKED` tại `HL-09-01` vì chưa có OCR service thật; chưa tạo branch `phase/09`. Chưa tạo GitHub Issues online, chưa push.
 
 Quy trình Git mẫu: từ `main` đã có phase trước, tạo `git switch -c phase/00`; hoàn thành HL-00-01 rồi commit `docs(requirements): write PRD [HL-00-01]`. Sau khi tất cả issue Phase 00 và DoD đạt, chuyển về `main`, chạy `git merge --ff-only phase/00`, rồi mới tạo `phase/01`. Lặp lại đến Phase 11. Nếu fast-forward không thực hiện được, kiểm tra và xử lý lịch sử branch trước; không ép merge hoặc push.
 
@@ -145,7 +145,7 @@ Milestone `Phase-07`; label chung `phase-07`, `testing`. **DoD:** core E2E pass,
 | HL-07-02 · DONE | Chạy Rules/security tests hai tài khoản | HL-07-01 | 1.5 | Cross-user read/write bị từ chối; rà secrets/log/CORS/quyền dữ liệu, ghi kết quả. |
 | HL-07-03 · DONE | Chạy E2E core trên Flutter Web | HL-07-01 | 1.5 | Live Chromium release bundle PASS toàn luồng và giữ dữ liệu sau relogin; widget E2E PASS. Chrome test runner treo `loading`, ghi rõ không tính PASS. |
 | HL-07-04 · DONE | Chạy E2E core trên Flutter Android | HL-07-01 | 1.5 | Android API 35 PASS toàn luồng/relogin; Scanner đúng giới hạn; airplane-mode error/retry PASS, không lộ lỗi kỹ thuật. |
-| HL-07-05 · PASS, chờ commit | Viết test matrix/report core và xử lý P0 | HL-07-02, HL-07-03, HL-07-04 | 2 | `test-plan.md`, `test-report-core.md` có OS/phiên bản/lệnh/kết quả; không còn P0 core; OCR/AI NOT VERIFIED. |
+| HL-07-05 · DONE | Viết test matrix/report core và xử lý P0 | HL-07-02, HL-07-03, HL-07-04 | 2 | `test-plan.md`, `test-report-core.md` có OS/phiên bản/lệnh/kết quả; không còn P0 core; OCR/AI NOT VERIFIED. |
 
 ## Phase 08 — Build và bàn giao bản core
 
@@ -153,10 +153,10 @@ Milestone `Phase-08`; label chung `phase-08`, `release`. **DoD:** Flutter Web, A
 
 | ID | Tiêu đề issue | Phụ thuộc | Ước lượng | Tiêu chí xong / bằng chứng |
 |---|---|---|---:|---|
-| HL-08-01 | Build và smoke test Flutter Web core | HL-07-05 | 1.5 | Web release build chạy thật với backend/Firebase core; ghi URL/config và kết quả. |
-| HL-08-02 | Build và smoke test Flutter Android APK core | HL-07-05 | 1.5 | APK cài/chạy được trên thiết bị/emulator, kết nối backend đúng; ghi kết quả. |
-| HL-08-03 | Chuẩn bị backend Python và hướng dẫn demo core | HL-08-01, HL-08-02 | 1.5 | Backend runnable/hosting hoặc local, README URL Web/emulator/thiết bị, HTTPS/CORS/secrets nếu public. |
-| HL-08-04 | Chốt changelog và giới hạn bản core | HL-08-03 | 1 | Bản core có hướng dẫn nhập tay; OCR/AI chưa tích hợp được ghi rõ; không tag `v1.0.0-mvp`. |
+| HL-08-01 · DONE | Build và smoke test Flutter Web core | HL-07-05 | 1.5 | Web release Chrome profile sạch chạy với backend/Firebase core local; URL/config/status/CORS ghi trong evidence. |
+| HL-08-02 · DONE | Build và smoke test Flutter Android APK core | HL-07-05 | 1.5 | APK debug local-demo clean install/login/sync/search PASS API 35; hash/version/config và giới hạn release được ghi. |
+| HL-08-03 · DONE | Chuẩn bị backend Python và hướng dẫn demo core | HL-08-01, HL-08-02 | 1.5 | Chọn local demo; README/guide có URL Web/emulator/thiết bị và điều kiện HTTPS/CORS/secrets nếu public. |
+| HL-08-04 · DONE | Chốt changelog và giới hạn bản core | HL-08-03 | 1 | Bản core `0.8.0-core` có hướng dẫn nhập tay; OCR/AI chưa tích hợp được ghi rõ; không tạo tag `v1.0.0-mvp`; full gate pass. |
 
 ## Phase 09 — Tích hợp OCR thật
 
@@ -164,7 +164,7 @@ Milestone `Phase-09`; label chung `phase-09`, `ocr`. **DoD:** ảnh → OCR serv
 
 | ID | Tiêu đề issue | Phụ thuộc | Ước lượng | Tiêu chí xong / bằng chứng |
 |---|---|---|---:|---|
-| HL-09-01 | Chốt OCR service thực tế và cấu hình | HL-08-04 | 1 | Endpoint/auth/response/giới hạn được xác nhận; nếu nội bộ thì PaddleOCR model/version/máy được khóa. |
+| HL-09-01 · BLOCKED | Chốt OCR service thực tế và cấu hình | HL-08-04 | 1 | Endpoint/auth/response/giới hạn được xác nhận; nếu nội bộ thì PaddleOCR model/version/máy được khóa. Chưa có service/model thực tế nên chưa mở branch Phase 09. |
 | HL-09-02 | Hiện thực Python OcrProvider và OCR API | HL-09-01, HL-06-04 | 2 | Ảnh hợp lệ/lỗi/oversize/empty/timeout xử lý đúng; model không reload mỗi request nếu nội bộ. |
 | HL-09-03 | Nối Flutter Web/Android với OCR thật và Result/Edit | HL-09-02 | 2 | Ảnh → OCR → confidence → sửa → xác nhận → tra/lưu trên cả hai target; không lưu ảnh lâu dài mặc định. |
 | HL-09-04 | Tạo manifest/ground truth và cố định dev/test | HL-09-01 | 2 | Ảnh có nguồn/quyền dùng, metadata và ground truth; mục tiêu 200–300 nếu khả thi, công bố cỡ mẫu thật. |

@@ -1,6 +1,10 @@
 # HanLearn AI
 
-HanLearn dùng **một codebase Flutter** cho Web và Android, cùng backend **Python/FastAPI**. Bản core đến Phase 06 đã có Auth/Firestore, từ điển, học tập, Dashboard và Scanner chọn/chụp/preview ảnh kèm luồng nhập tay. OCR và AI hiện chỉ có API contract/provider port; adapter mặc định trả `503 SERVICE_NOT_CONFIGURED`, chưa gọi service thật.
+HanLearn dùng **một codebase Flutter** cho Web và Android, cùng backend **Python/FastAPI**. Bản core đến Phase 08 đã có Auth/Firestore, từ điển, học tập, Dashboard và Scanner chọn/chụp/preview ảnh kèm luồng nhập tay; Web release và Android APK local-demo đã được smoke test. OCR và AI hiện chỉ có API contract/provider port; adapter mặc định trả `503 SERVICE_NOT_CONFIGURED`, chưa gọi service thật. Đây chưa phải MVP hoàn chỉnh.
+
+Phiên bản core hiện tại là **`0.8.0-core`**; Flutter package/APK dùng `0.8.0+8`. Chưa tạo tag phát hành và tuyệt đối chưa dùng tag `v1.0.0-mvp`. Xem [CHANGELOG](CHANGELOG.md) và [ghi chú bàn giao core](docs/release/core-release-notes.md) để biết phạm vi, artifact và giới hạn đã kiểm chứng.
+
+Muốn chạy demo core cô lập trên cả Web và Android, dùng hướng dẫn từng terminal tại [`docs/demo/core-local-demo.md`](docs/demo/core-local-demo.md). Không dùng production credentials khi footer báo Emulator.
 
 ## Yêu cầu môi trường
 
@@ -34,7 +38,7 @@ flutter run -d chrome --web-port=3000 `
   --dart-define=API_BASE_URL=http://127.0.0.1:8000
 ```
 
-Mở `http://localhost:3000`. `.env.example` cho phép origin này qua CORS. App dùng Firebase project `hanlearn-7553f` và gửi ID token tới backend Dictionary API. `API_BASE_URL` là bắt buộc cho tra từ; không chứa API key.
+Mở `http://localhost:3000`. `.env.example` cho phép origin này qua CORS. Khi không truyền `USE_FIREBASE_EMULATOR`, app dùng Firebase project `hanlearn-7553f` và gửi ID token tới backend Dictionary API. `API_BASE_URL` là bắt buộc cho tra từ; không chứa API key.
 
 ### Firebase Emulator và Rules
 
@@ -79,7 +83,7 @@ flutter run -d emulator-5554 `
   --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ```
 
-Thay `emulator-5554` bằng ID thật do `flutter devices` báo. Nếu cần build APK debug, truyền cùng `--dart-define`; Android emulator dùng `10.0.2.2` để gọi backend trên máy host. Thiết bị thật cần URL HTTPS/LAN phù hợp, không dùng `127.0.0.1` của máy phát triển.
+Thay `emulator-5554` bằng ID thật do `flutter devices` báo. Nếu cần build APK debug, truyền cùng `--dart-define`; Android emulator dùng `10.0.2.2` để gọi backend trên máy host. Thiết bị thật cần `http://<LAN-IP-host>:8000` cho debug trong mạng tin cậy hoặc URL HTTPS public, không dùng `127.0.0.1` của máy phát triển. Firebase Emulator Android hiện cố định `10.0.2.2`, vì vậy thiết bị thật phải dùng Firebase project thật hoặc có cấu hình mạng/host riêng được triển khai sau. Release APK không cho cleartext và bắt buộc backend HTTPS.
 
 ## Kiểm tra cục bộ
 
@@ -107,6 +111,7 @@ flutter build apk --debug
 ## Cấu hình và dữ liệu nhạy cảm
 
 - `.env.example` là mẫu, `.env` bị Git bỏ qua. `APP_ENV=local` dùng origin mặc định `http://localhost:3000`; `ALLOWED_ORIGINS` nhận danh sách origin cụ thể ngăn bằng dấu phẩy. `staging`/`production` buộc khai báo origin HTTPS.
+- Demo local đã chọn backend chạy trên máy phát triển; dự án chưa tự động deploy hosting. Nếu public, dùng HTTPS, CORS origin cụ thể, secret store, đồng bộ clock và không mở firewall/bind toàn mạng ngoài phạm vi đã duyệt.
 - `FIREBASE_PROJECT_ID` sẽ dùng từ Phase 02. OCR service/key dùng ở Phase 09; AI API base URL/key/model dùng ở Phase 10. Không đặt các key này trong Flutter, `--dart-define` hoặc Git.
 - Dependency Python runtime/dev đã khóa trong `backend/requirements.lock` và `backend/requirements-dev.lock`; Dart khóa trong `apps/flutter_app/pubspec.lock`. Khi đổi dependency, cập nhật lockfile cùng issue.
 - Hướng dẫn biến môi trường, timeout, lỗi và điều kiện bật provider nằm tại `docs/integrations/service-configuration.md`. Chỉ điền key vào `.env`/secret store của backend; việc điền biến chưa tự biến adapter mặc định thành service thật.
