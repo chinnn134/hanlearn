@@ -10,7 +10,7 @@ Sản phẩm cuối: đăng nhập → chụp/tải ảnh chữ Hán giản th�
 
 **Theo yêu cầu mới:** hoàn thành toàn bộ nền tảng và chức năng học tập **trước**. OCR và AI là hai phase tích hợp tính năng cuối. Trong bản core, người dùng **nhập/dán chữ Hán thủ công** để tra và học. Màn hình ảnh được chuẩn bị nhưng phải thông báo “OCR chưa được cấu hình” cho đến khi có service thật. OCR có thể là service riêng do người dùng tích hợp sau; AI sẽ dùng API key qua backend. Chưa chốt nhà cung cấp/service/model. Thiết kế backend adapter để thay đổi provider mà không sửa luồng Flutter. API key không nằm trong app hoặc Git.
 
-Đổi thứ tự **không xóa OCR/AI khỏi nghiệm thu MVP cuối**. Nếu chưa có OCR service hoặc AI API key, vẫn có thể bàn giao bản *core* đã kiểm chứng, nhưng phải ghi `BLOCKED` cho tích hợp và không gọi bản core là MVP hoàn chỉnh. Giữ Firebase Auth/Firestore/Rules, từ điển có nguồn hợp pháp, học tập, test Web/Android, báo cáo CER/latency và demo. Ngoài phạm vi: chữ viết tay tự do, chấm phát âm AI, hội thoại giọng nói, mạng xã hội học tập, Windows production. TTS chỉ thêm khi có giải pháp phù hợp. Ước lượng 10–12 tuần của tài liệu gốc chỉ tham khảo.
+Đổi thứ tự **không xóa OCR/AI khỏi nghiệm thu MVP cuối**. Nếu chưa có OCR service hoặc AI API key, vẫn có thể bàn giao bản _core_ đã kiểm chứng, nhưng phải ghi `BLOCKED` cho tích hợp và không gọi bản core là MVP hoàn chỉnh. Giữ Firebase Auth/Firestore/Rules, từ điển có nguồn hợp pháp, học tập, test Web/Android, báo cáo CER/latency và demo. Ngoài phạm vi: chữ viết tay tự do, chấm phát âm AI, hội thoại giọng nói, mạng xã hội học tập, Windows production. TTS chỉ thêm khi có giải pháp phù hợp. Ước lượng 10–12 tuần của tài liệu gốc chỉ tham khảo.
 
 ## 2. Workflow mỗi lượt
 

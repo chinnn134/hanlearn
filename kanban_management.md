@@ -19,23 +19,28 @@ Quy trình Git mẫu: từ `main` đã có phase trước, tạo `git switch -c 
 
 ### Mẫu body khi tạo một issue
 
-```md
 ## Mục tiêu
+
 [Giá trị/đầu ra của issue]
 
 ## Phạm vi
+
 [File/chức năng liên quan; Web, Android, backend Python]
 
 ## Phụ thuộc
+
 [Mã HL-xx-yy hoặc issue #...]
 
 ## Tiêu chí chấp nhận
+
 - [ ] [Tiêu chí xong trong bảng]
 - [ ] Kiểm tra thực tế và ghi bằng chứng/lệnh test
 - [ ] Trên branch `phase/xx`, cập nhật plan.md/docs liên quan, git add đúng file và tạo một commit duy nhất có mã `[HL-xx-yy]`; không push
 
 ## Ghi chú
+
 [Quyết định, blocker, NOT VERIFIED nếu có]
+
 ```
 
 ## Phase 00 — Yêu cầu và kiến trúc
