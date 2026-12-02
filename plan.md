@@ -1,6 +1,6 @@
 # HanLearn AI — kế hoạch thực thi
 
-> Phiên bản 2.1, cập nhật 2026-11-21 theo CR-001 đến CR-007; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–04 đã đạt DoD cục bộ và production; không push.
+> Phiên bản 2.2, cập nhật 2026-11-22 theo CR-001 đến CR-007; người dùng đã xác nhận bắt đầu. Nguồn nền: `HanLearn_AI_SOLO_PHASE_PLAN.md`. Quy tắc: `rule.md`. Backlog issue: `kanban_management.md`. Phase 00–06 đã đạt DoD cục bộ; không push.
 
 ## 1. Mục tiêu và thay đổi thứ tự
 
@@ -29,7 +29,7 @@ Sản phẩm cuối: đăng nhập → chụp/tải ảnh chữ Hán giản th�
 | 03 | Từ điển, nhập tay, lưu từ | 02 | Nhập/dán → tra → lưu/bỏ lưu | DONE |
 | 04 | Flashcard, Quiz, lịch ôn | 03 | Học → quiz → lịch ôn | DONE |
 | 05 | Dashboard, lịch sử học, UX | 02–04 | Luồng học core liền mạch | DONE |
-| 06 | UI ảnh và contract OCR/AI | 00–05 | Image picker/preview, adapter, chưa có OCR/AI thật | NOT STARTED |
+| 06 | UI ảnh và contract OCR/AI | 00–05 | Image picker/preview, adapter, chưa có OCR/AI thật | IN PROGRESS |
 | 07 | Kiểm thử core, bảo mật | 01–06 | E2E nhập tay, Rules, Web/Android | NOT STARTED |
 | 08 | Build và demo bản core | 07 | Web/APK core, hướng dẫn chạy và giới hạn | NOT STARTED |
 | 09 | **Tích hợp OCR thật** | 06, 08; service sẵn | Ảnh → OCR → sửa → tra/lưu; CER/latency | NOT STARTED |
@@ -100,12 +100,12 @@ Phase 09 và 10 là hai phase cuối của **phát triển tính năng**; Phase 
 
 ### Phase 06 — UI ảnh và hợp đồng tích hợp
 
-- [ ] Web upload, Android camera/gallery, preview, quyền, giới hạn loại/byte/pixel/EXIF, crop nếu khả thi.
-- [ ] Scanner/Result/Edit hiển thị “OCR chưa được cấu hình”; cho nhập/sửa text thủ công để tiếp tục tra; không tạo kết quả OCR giả.
-- [ ] Chốt `POST /api/v1/ocr/recognize` multipart, text/detections/box/confidence/latency/lỗi chuẩn; adapter gọi service ngoài hoặc PaddleOCR nội bộ khi quyết định.
-- [ ] Chốt `POST /api/v1/ai/explain`, schema, auth/quota/fallback; contract tests với mock, chưa gọi AI thật.
-- [ ] Hướng dẫn config OCR endpoint/auth và AI API key qua backend environment, health/timeout/error; không chứa secret thật.
-- **DoD:** UI ảnh/nhập tay và contract test pass; trạng thái chưa có service đúng. Không được nhận OCR/AI hoàn thành.
+- [x] Web upload, Android camera/gallery, preview, quyền, giới hạn loại/byte/pixel/EXIF; không crop vì không cần cho preview/nhập tay và OCR thật chưa tích hợp.
+- [x] Scanner/Result/Edit hiển thị “OCR chưa được cấu hình”; cho nhập/sửa text thủ công để tiếp tục tra; không tạo kết quả OCR giả.
+- [x] Chốt `POST /api/v1/ocr/recognize` multipart, text/detections/box/confidence/latency/lỗi chuẩn; adapter gọi service ngoài hoặc PaddleOCR nội bộ khi quyết định.
+- [x] Chốt `POST /api/v1/ai/explain`, schema, auth/quota/fallback; contract tests với mock, chưa gọi AI thật.
+- [x] Hướng dẫn config OCR endpoint/auth và AI API key qua backend environment, health/timeout/error; không chứa secret thật.
+- **DoD: ĐẠT.** UI ảnh/nhập tay và contract test pass trên Web build/Android AVD; backend mặc định trả 503 đúng khi chưa có provider. OCR/AI thật vẫn chưa tích hợp và không được nhận hoàn thành. Bằng chứng: `docs/testing/phase-06-evidence.md`.
 
 ### Phase 07 — Kiểm thử core
 
@@ -225,5 +225,11 @@ Ghi mỗi cập nhật bằng ID, ngày, nguồn, tác động, quyết định/
 | 2026-11-21 | Phase 05 · HL-05-03 | Chuẩn hóa UX core: xác nhận trước khi bỏ lưu từ ở danh sách và detail, giữ lịch ôn/Quiz; nút toàn app có vùng chạm tối thiểu 48px; Profile/Settings giới hạn chiều rộng Web. Bổ sung kiểm thử màn 320px với text scale 1.5 và hồi quy hộp thoại xác nhận. Flutter analyze sạch và 24/24 tests qua. | Tiếp tục `HL-05-04` offline/sync/read audit. |
 | 2026-11-21 | Phase 05 · HL-05-04 | Repository truyền `isFromCache` thật từ Firestore; Dashboard chỉ nhận “đã đồng bộ” khi mọi query đến từ server, nếu không gắn nhãn cache/offline và cho kéo refresh. Audit khóa ba query hữu hạn, tối đa 205 reads mỗi lần Dashboard, không listener/poll nền; cảnh báo khi chạm cap 100. Chiến lược ở `docs/architecture/firestore-read-strategy.md`. Flutter analyze sạch và 25/25 tests qua, gồm cache metadata. | Tiếp tục `HL-05-05` production Web/Android, gồm cross-device/offline thực tế. |
 | 2026-11-21 | Phase 05 · HL-05-05 | Web production hiển thị Dashboard empty và server-sync đúng cho tài khoản hiện hành. Android production giữ nguyên dữ liệu Phase 04: 2 saved/2 learned/0 due, hai Quiz 2/2 và hai schedule reviewCount=3; airplane mode chuyển sang cache label rồi phục hồi server label khi bật mạng. Phát hiện phiên Web cũ trả 401; thêm retry một lần bằng forced Firebase token refresh và test hồi quy. Flutter analyze + 26/26 tests, Web release/Android debug build, backend 17/17 pytest và Rules 7/7 qua. Bằng chứng ở `docs/testing/phase-05-evidence.md`. | Phase 05 đạt DoD; commit rồi fast-forward `main`. Phase tiếp theo `phase/06`; không push. |
+| 2026-11-22 | Phase 06 · HL-06-01 | Đã fast-forward Phase 05 vào `main` và mở `phase/06`. Scanner Web dùng file picker chọn JPEG/PNG/WebP, kiểm magic bytes, 8 MiB, 20 MP và codec; preview cục bộ có kích thước/tên/dung lượng, không upload hoặc lưu ảnh. Codec xử lý hướng EXIF khi render; OCR bị khóa và ghi rõ chưa cấu hình. Flutter analyze, 27/27 tests và Web release build qua. | Tiếp tục `HL-06-02` camera/gallery Android và quyền; không push. |
+| 2026-11-22 | Phase 06 · HL-06-02 | Android Scanner có Photo Picker và camera riêng; khai báo CAMERA/feature optional, ánh xạ lỗi từ chối camera/thư viện thành thông báo có hướng xử lý. Camera chỉ hiện ngoài Web; cả hai nguồn dùng chung validation/preview cục bộ và không gọi OCR. Flutter analyze sạch và 27/27 tests qua; lần build APK đầu bị chặn khi Gradle tải dependency do chuỗi chứng chỉ SSL của máy, sẽ kiểm chứng lại tại gate Phase 06. | Tiếp tục `HL-06-03` Result/Edit nhập tay. |
+| 2026-11-22 | Phase 06 · HL-06-03 | Scanner ghi rõ văn bản do người dùng nhập, không phải kết quả nhận dạng; cho nhập/sửa rồi chuyển an toàn qua query parameter sang Dictionary. Dictionary điền sẵn và tự tra văn bản đã xác nhận. Widget test kiểm luồng Scanner → Dictionary; Flutter analyze sạch và 27/27 tests qua. Không lưu ảnh, không ghi lịch sử quét và không tạo OCR giả. | Tiếp tục `HL-06-04` contract và adapter OCR chưa cấu hình. |
+| 2026-11-22 | Phase 06 · HL-06-04 | FastAPI có `POST /api/v1/ocr/recognize`, xác thực Firebase, multipart JPEG/PNG, giới hạn byte/pixel, kiểm nội dung ảnh và schema text/detections/box/confidence/latency/version/request ID. `OcrProvider` là port thay thế được; adapter mặc định trả 503 chưa cấu hình. Contract tests dùng mock kiểm success/auth/oversize/unsupported/corrupt; backend Ruff sạch và 21/21 tests qua. Chưa gọi OCR thật. | Tiếp tục `HL-06-05` contract và adapter AI chưa cấu hình. |
+| 2026-11-22 | Phase 06 · HL-06-05 | FastAPI có `POST /api/v1/ai/explain`, xác thực Firebase, chỉ nhận `vocabId` đã có trong corpus và context tối đa 500 ký tự. `AiExplainProvider` nhận Hanzi/Pinyin/nghĩa đã xác minh; Pydantic khóa output, tối đa 3 ví dụ. Rate/quota theo UID có adapter in-memory một process; provider mặc định trả 503 chưa cấu hình. Mock tests kiểm success/auth/not-found/validation/rate-limit; Ruff sạch và 25/25 tests qua. Chưa gọi AI thật. | Tiếp tục `HL-06-06` hướng dẫn cấu hình và gate DoD Phase 06. |
+| 2026-11-22 | Phase 06 · HL-06-06 | Đã viết hướng dẫn cấu hình backend-only cho OCR/AI, timeout/error/health/secret và nhấn mạnh biến môi trường chưa bật provider thật. Gate đạt: Flutter format/analyze, 27/27 tests, Web release build, Android debug APK build/cài/chạy; AVD API 35 mở đúng Camera và Photo Picker. Backend Ruff + 25/25 tests, Firestore Rules Emulator 7/7 đạt. Bằng chứng ở `docs/testing/phase-06-evidence.md`; OCR/AI thật vẫn `NOT INTEGRATED`. | Commit HL-06-06, fast-forward `phase/06` vào `main`, rồi mở Phase 07 khi tiếp tục; không push. |
 
-**Bước tiếp theo:** commit `HL-05-05`, fast-forward `phase/05` vào `main`. Chỉ mở `phase/06` khi tiếp tục; không push.
+**Bước tiếp theo:** commit `HL-06-06`, fast-forward Phase 06 vào `main`; phase tiếp theo là `phase/07`, không push.
