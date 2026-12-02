@@ -1,6 +1,6 @@
 # HanLearn AI — danh sách GitHub Issues cho Kanban
 
-> Phiên bản 4.1 · Nguồn: `plan.md` v3.0 · Phase 00–09 đã đạt DoD cục bộ; không push.
+> Phiên bản 4.9 · Nguồn: `plan.md` v3.8 · Phase 00–10 đã đạt DoD cục bộ; Phase 11 đang tạm dừng theo yêu cầu; không push.
 > Thứ tự: **core Phase 00–08 → OCR thật Phase 09 → AI API thật Phase 10 → nghiệm thu Phase 11**.
 > Kiến trúc cố định: **Flutter Web + Flutter Android từ một codebase, backend Python/FastAPI**. Không `git push` nếu người dùng chưa yêu cầu.
 
@@ -13,7 +13,7 @@
 - Ước lượng là **ngày công tham khảo cho solo developer**, có thể sửa theo thực tế. Nếu một hàng vượt 2 ngày, tách issue con trước khi bắt đầu, giữ liên kết với mã gốc.
 - Trợ lý tự tạo branch cục bộ `phase/xx` khi mở phase và tự tạo commit sau mỗi issue hoàn thành; người dùng không cần thao tác Git hộ. Mỗi hàng `HL-xx-yy` tương ứng **đúng một commit mới** trên branch cùng phase; subject chứa `[HL-xx-yy]`. Gộp code, test và tài liệu của issue vào commit đó. Chỉ sau khi cả phase đạt DoD mới fast-forward `main` cục bộ; không push.
 
-**Tiến độ cục bộ:** Phase 00–08 đã tích hợp `main`. Trên `phase/09`, `HL-09-01` DONE (`b29eb14`), `HL-09-02` DONE (`2ba7b59`), `HL-09-03` DONE (`c25cf64`), `HL-09-04` DONE (`d060013`), `HL-09-05` DONE (`7d57675`), `HL-09-06` DONE (`618c814`), `HL-09-07` DONE. Chưa tạo GitHub Issues online, chưa push.
+**Tiến độ cục bộ:** Phase 00–09 đã tích hợp `main`; Phase 10 gồm `HL-10-01` đến `HL-10-07` đã DONE cục bộ và đóng gate. Phase 11 đang tạm dừng. Chưa tạo GitHub Issues online, chưa push.
 
 Quy trình Git mẫu: từ `main` đã có phase trước, tạo `git switch -c phase/00`; hoàn thành HL-00-01 rồi commit `docs(requirements): write PRD [HL-00-01]`. Sau khi tất cả issue Phase 00 và DoD đạt, chuyển về `main`, chạy `git merge --ff-only phase/00`, rồi mới tạo `phase/01`. Lặp lại đến Phase 11. Nếu fast-forward không thực hiện được, kiểm tra và xử lý lịch sử branch trước; không ép merge hoặc push.
 
@@ -178,12 +178,13 @@ Milestone `Phase-10`; label chung `phase-10`, `ai`. **DoD:** giải thích từ 
 
 | ID | Tiêu đề issue | Phụ thuộc | Ước lượng | Tiêu chí xong / bằng chứng |
 |---|---|---|---:|---|
-| HL-10-01 | Chốt AI provider/model, API key và quota | HL-08-04 | 1 | Provider/model, giá/quota và cách giữ key ở backend environment/secret store được ghi. |
-| HL-10-02 | Hiện thực Python AiExplainProvider và API | HL-10-01, HL-06-05 | 2 | Prompt tiếng Việt, ví dụ Trung/Pinyin/dịch, bộ thủ có căn cứ; gọi API thật qua backend. |
-| HL-10-03 | Thêm schema validation, timeout, rate limit và fallback | HL-10-02 | 2 | JSON/Pydantic hợp lệ, giới hạn dài, retry/quota, log metadata an toàn; lỗi vẫn tra từ được. |
-| HL-10-04 | Nối AI Explanation card trên Flutter Web/Android | HL-10-03 | 1.5 | AI có nhãn, không ghi đè từ điển, fallback hiển thị đúng trên hai target. |
-| HL-10-05 | Đánh giá thủ công 30–50 mẫu AI | HL-10-03 | 2 | Rubric nghĩa/Pinyin/ngữ cảnh/tự nhiên, lỗi và giới hạn; không dùng model tự chấm làm chân lý. |
-| HL-10-06 | Test key/quota/fallback và đóng DoD Phase 10 | HL-10-04, HL-10-05 | 1.5 | API thật và UI Web/Android pass; key không xuất hiện trong app/repo/log. |
+| HL-10-01 · DONE | Chốt AI provider/model, API key và quota | HL-08-04 | 1 | Gemini OpenAI-compatible, endpoint allowlist, giá/quota nguồn chính thức; key thật xác thực `/models` và chỉ nằm trong `.env` ignored/`SecretStr`. Quyết định model ban đầu được cập nhật có truy vết ở HL-10-02. |
+| HL-10-02 · DONE | Hiện thực Python AiExplainProvider và API | HL-10-01, HL-06-05 | 2 | Provider/schema/prompt/error mapping đã có; người dùng đổi sang `gemini-3.5-flash-lite`, inference thật qua provider và route FastAPI trả structured output hợp lệ. |
+| HL-10-03 · DONE | Thêm schema validation, timeout, rate limit và fallback | HL-10-02 | 2 | JSON/Pydantic/giới hạn dài; retry tối đa một lần cho network/5xx; timeout/429 không retry; quota rolling theo UID có `Retry-After`; log metadata không chứa secret/prompt; smoke thật pass. |
+| HL-10-04 · DONE | Nối AI Explanation card trên Flutter Web/Android | HL-10-03 | 1.5 | AI có nhãn/provider, chỉ gọi chủ động, không ghi đè từ điển; fallback/retry đúng; 44 tests, Web release và Android APK install/launch pass. |
+| HL-10-05 · DONE | Đánh giá thủ công 30–50 mẫu AI | HL-10-03 | 2 | 30/30 schema pass; review từng dòng: 27 đạt, 3 lỗi nghiêm trọng được công bố; raw/metadata/rubric tái lập, không dùng Gemini tự chấm và ghi rõ chưa có review chuyên gia độc lập. |
+| HL-10-06 · DONE | Test key/quota/fallback và đóng DoD Phase 10 | HL-10-04, HL-10-05 | 1.5 | API thật, quota/retry/fallback/log, secret scan, full backend/Flutter và UI Web/Android pass; giới hạn được ghi tại `phase-10-gate.md`. |
+| HL-10-07 · DONE | Viết hướng dẫn mở và nghiệm thu Web local trước Hosting | HL-10-06 | 0.5 | Tài liệu dùng Firebase thật, backend Python/PaddleOCR/Gemini; có lệnh mở Web, hướng dẫn từng chức năng, checklist và xử lý lỗi; không deploy hoặc chạy Phase 11. |
 
 ## Phase 11 — Nghiệm thu cuối và hồ sơ bảo vệ
 

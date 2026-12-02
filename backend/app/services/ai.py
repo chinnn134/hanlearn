@@ -3,6 +3,7 @@ from __future__ import annotations
 import time
 from collections import defaultdict, deque
 from dataclasses import dataclass
+from math import ceil
 from threading import Lock
 from typing import Protocol
 
@@ -29,6 +30,7 @@ class AiExplainResult:
     explanation_vi: str
     examples: tuple[AiExample, ...]
     radical_note_vi: str | None
+    provider_version: str | None = None
 
 
 class AiProviderError(Exception):
@@ -48,11 +50,15 @@ class AiServiceTimeout(AiProviderError):
 
 
 class AiRateLimited(Exception):
-    pass
+    def __init__(self, message: str, *, retry_after_seconds: int) -> None:
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
 
 
 class AiQuotaExceeded(Exception):
-    pass
+    def __init__(self, message: str, *, retry_after_seconds: int) -> None:
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
 
 
 class AiExplainProvider(Protocol):
@@ -89,8 +95,17 @@ class InMemoryAiRateLimiter:
             while events and events[0] <= now - 86_400:
                 events.popleft()
             if len(events) >= self._per_day:
-                raise AiQuotaExceeded("daily AI quota exceeded")
+                raise AiQuotaExceeded(
+                    "daily AI quota exceeded",
+                    retry_after_seconds=max(1, ceil(events[0] + 86_400 - now)),
+                )
             recent = sum(timestamp > now - 60 for timestamp in events)
             if recent >= self._per_minute:
-                raise AiRateLimited("per-minute AI rate exceeded")
+                oldest_recent = next(
+                    timestamp for timestamp in events if timestamp > now - 60
+                )
+                raise AiRateLimited(
+                    "per-minute AI rate exceeded",
+                    retry_after_seconds=max(1, ceil(oldest_recent + 60 - now)),
+                )
             events.append(now)

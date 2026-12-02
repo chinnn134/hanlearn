@@ -1,4 +1,5 @@
 from pathlib import Path
+from unittest.mock import patch
 
 from backend.app.api.v1.ai import provider
 from backend.app.core.auth import AuthenticatedUser, require_user
@@ -39,6 +40,7 @@ class FakeAiProvider:
                 ),
             ),
             radical_note_vi=None,
+            provider_version="fake-ai-v1",
         )
 
 
@@ -100,6 +102,7 @@ def test_ai_contract_uses_verified_dictionary_data_with_mock_provider() -> None:
     payload = response.json()
     assert payload["vocabId"] == VOCAB_ID
     assert payload["generatedByAi"] is True
+    assert payload["providerVersion"] == "fake-ai-v1"
     assert payload["explanationVi"]
     assert payload["examples"] == [
         {
@@ -135,6 +138,7 @@ def test_ai_validates_vocab_context_and_rate_limit() -> None:
     assert first.status_code == 200
     assert limited.status_code == 429
     assert limited.json()["detail"]["code"] == "RATE_LIMITED"
+    assert limited.headers["Retry-After"].isdigit()
 
 
 def test_ai_maps_provider_timeout_and_unavailable_errors() -> None:
@@ -156,3 +160,29 @@ def test_ai_maps_provider_timeout_and_unavailable_errors() -> None:
     assert timeout.json()["detail"]["code"] == "SERVICE_TIMEOUT"
     assert unavailable.status_code == 503
     assert unavailable.json()["detail"]["code"] == "SERVICE_UNAVAILABLE"
+
+
+def test_ai_daily_quota_is_per_user_and_expires_after_24_hours() -> None:
+    app = app_with_auth(ai_requests_per_minute=60, ai_requests_per_day=1)
+    app.dependency_overrides[provider] = FakeAiProvider
+    now = 1_700_000_000.0
+    with patch("backend.app.services.ai.time.time", return_value=now):
+        with TestClient(app) as client:
+            first = client.post("/api/v1/ai/explain", json={"vocabId": VOCAB_ID})
+            exhausted = client.post("/api/v1/ai/explain", json={"vocabId": VOCAB_ID})
+    assert first.status_code == 200
+    assert exhausted.status_code == 429
+    assert exhausted.json()["detail"]["code"] == "QUOTA_EXCEEDED"
+    assert exhausted.headers["Retry-After"] == "86400"
+
+    app.dependency_overrides[require_user] = lambda: AuthenticatedUser(uid="other-uid")
+    with patch("backend.app.services.ai.time.time", return_value=now):
+        with TestClient(app) as client:
+            other_user = client.post("/api/v1/ai/explain", json={"vocabId": VOCAB_ID})
+    assert other_user.status_code == 200
+
+    app.dependency_overrides[require_user] = lambda: AuthenticatedUser(uid="test-uid")
+    with patch("backend.app.services.ai.time.time", return_value=now + 86_401):
+        with TestClient(app) as client:
+            next_day = client.post("/api/v1/ai/explain", json={"vocabId": VOCAB_ID})
+    assert next_day.status_code == 200

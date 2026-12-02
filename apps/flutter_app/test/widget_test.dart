@@ -8,6 +8,7 @@ import 'package:flutter_app/core/app.dart';
 import 'package:flutter_app/core/data/sync_snapshot.dart';
 import 'package:flutter_app/features/auth/auth_session.dart';
 import 'package:flutter_app/features/auth/user_profile_repository.dart';
+import 'package:flutter_app/features/dictionary/ai_explanation_repository.dart';
 import 'package:flutter_app/features/dictionary/dictionary_repository.dart';
 import 'package:flutter_app/features/dictionary/saved_word_repository.dart';
 import 'package:flutter_app/features/learning/learning_repository.dart';
@@ -145,6 +146,37 @@ class FakeDictionaryRepository implements DictionaryRepository {
       examples: [],
       license: 'CC-BY-SA-4.0',
       attribution: 'OpenCidian by Perxel',
+    );
+  }
+}
+
+class FakeAiExplanationRepository implements AiExplanationRepository {
+  bool fail = false;
+  int calls = 0;
+
+  @override
+  Future<AiExplanation> explain(String vocabId, {String? contextZh}) async {
+    calls++;
+    if (fail) {
+      throw const AiApiException(
+        'AI tạm thời không khả dụng. Hãy thử lại sau.',
+        code: 'SERVICE_UNAVAILABLE',
+      );
+    }
+    return AiExplanation(
+      vocabId: vocabId,
+      explanationVi: 'Giải thích AI dựa trên nghĩa đã xác minh.',
+      examples: const [
+        AiExample(
+          zh: '我学习中文。',
+          pinyin: 'Wǒ xuéxí Zhōngwén.',
+          vi: 'Tôi học tiếng Trung.',
+        ),
+      ],
+      radicalNoteVi: null,
+      generatedByAi: true,
+      providerVersion: 'gemini-openai|gemini-3.5-flash-lite',
+      requestId: 'fake-request',
     );
   }
 }
@@ -568,6 +600,7 @@ void main() {
       const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
     );
     final savedWords = FakeSavedWordRepository();
+    final ai = FakeAiExplanationRepository();
     addTearDown(repository.dispose);
     await tester.pumpWidget(
       ProviderScope(
@@ -580,6 +613,7 @@ void main() {
             FakeDictionaryRepository(),
           ),
           savedWordRepositoryProvider.overrideWithValue(savedWords),
+          aiExplanationRepositoryProvider.overrideWithValue(ai),
         ],
         child: const HanLearnApp(),
       ),
@@ -603,11 +637,87 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Phồn thể: 學習'), findsOneWidget);
     expect(find.textContaining('OpenCidian'), findsWidgets);
+    final explainButton = find.widgetWithText(
+      FilledButton,
+      'Tạo giải thích AI',
+    );
+    await tester.ensureVisible(explainButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Nội dung do AI tạo'), findsOneWidget);
+    await tester.tap(explainButton);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Giải thích AI dựa trên nghĩa đã xác minh.'),
+      findsOneWidget,
+    );
+    expect(find.text('我学习中文。'), findsOneWidget);
+    expect(find.textContaining('gemini-3.5-flash-lite'), findsOneWidget);
+    expect(ai.calls, 1);
+    await tester.scrollUntilVisible(
+      find.text('Lưu từ'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Lưu từ'));
     await tester.pumpAndSettle();
     expect(savedWords.saved, contains('ocd-test'));
     expect(find.text('Bỏ lưu'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  testWidgets('AI failure keeps verified dictionary detail and offers retry', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository(
+      const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
+    );
+    final ai = FakeAiExplanationRepository()..fail = true;
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          userProfileRepositoryProvider.overrideWithValue(
+            FakeUserProfileRepository(),
+          ),
+          dictionaryRepositoryProvider.overrideWithValue(
+            FakeDictionaryRepository(),
+          ),
+          savedWordRepositoryProvider.overrideWithValue(
+            FakeSavedWordRepository(),
+          ),
+          aiExplanationRepositoryProvider.overrideWithValue(ai),
+        ],
+        child: const HanLearnApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tra từ').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '学习');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('学习  xué xí'));
+    await tester.pumpAndSettle();
+    final explainButton = find.widgetWithText(
+      FilledButton,
+      'Tạo giải thích AI',
+    );
+    await tester.ensureVisible(explainButton);
+    await tester.pumpAndSettle();
+    await tester.tap(explainButton);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('AI tạm thời không khả dụng. Hãy thử lại sau.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Thông tin từ điển phía trên vẫn được giữ nguyên.'),
+      findsOneWidget,
+    );
+    expect(find.text('Thử lại AI'), findsOneWidget);
+    expect(find.text('Phồn thể: 學習'), findsOneWidget);
   });
 
   testWidgets('wide layout uses a navigation rail', (tester) async {

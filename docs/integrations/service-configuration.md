@@ -1,10 +1,10 @@
 # Cấu hình adapter OCR và AI
 
-Ngày cập nhật: 2026-11-22 · Issues `HL-06-06`, `HL-09-02`
+Ngày cập nhật: 2026-11-28 · Issues `HL-06-06`, `HL-09-02`, `HL-10-01`, `HL-10-02`
 
 ## Trạng thái hiện tại
 
-Phase 09 đã nối provider PaddleOCR nội bộ thật cho `POST /api/v1/ocr/recognize`. Provider chỉ bật khi `OCR_PROVIDER=paddleocr`; mặc định `disabled` vẫn trả `503 SERVICE_NOT_CONFIGURED`. `POST /api/v1/ai/explain` vẫn chưa có provider thật và tiếp tục trả 503. Cả hai route đều yêu cầu Firebase ID token.
+Phase 09 đã nối PaddleOCR nội bộ thật cho `POST /api/v1/ocr/recognize`. Phase 10 đã hiện thực `GeminiAiProvider` OpenAI-compatible; provider chỉ hoạt động khi cấu hình hợp lệ và inference thật vượt smoke gate. Cả hai route đều yêu cầu Firebase ID token.
 
 `GET /health` chỉ là liveness của FastAPI (`{"status":"ok"}`), không phải readiness của OCR/AI. Không dùng endpoint này để tuyên bố provider đã sẵn sàng.
 
@@ -28,21 +28,23 @@ Sao chép `.env.example` thành `.env` cục bộ hoặc dùng secret store củ
 | `OCR_SERVICE_API_KEY` | Credential OCR ngoài tương lai | Chưa sử dụng; không đưa vào Flutter |
 | `MAX_IMAGE_BYTES` | 8 MiB | Đang được API OCR thực thi |
 | `MAX_IMAGE_PIXELS` | 20 triệu pixel | Đang được API OCR thực thi |
-| `AI_API_BASE_URL` | Base URL provider AI | Được đọc vào config; chưa có provider thật |
-| `AI_API_KEY` | API key server-side | Chưa được sử dụng; không đưa vào Flutter |
-| `AI_MODEL` | Model sẽ khóa ở Phase 10 | Chưa chốt |
-| `AI_TIMEOUT_SECONDS` | 1–120 giây, mặc định 30 | Contract config; Phase 10 áp vào provider thật |
+| `AI_PROVIDER` | `disabled`; đặt `gemini-openai` để bật | Cổng explicit, không tự bật chỉ vì có key |
+| `AI_API_BASE_URL` | Endpoint Gemini OpenAI-compatible chính thức | Bắt buộc HTTPS host/path allowlist khi bật |
+| `AI_API_KEY` | API key server-side kiểu `SecretStr` | Chỉ `.env` ignored/secret store; không đưa vào Flutter/log |
+| `AI_MODEL` | `gemini-3.5-flash-lite` | Model Phase 10 được người dùng đổi để gỡ blocker latency/503 |
+| `AI_TIMEOUT_SECONDS` | 1–120 giây, mặc định 30 | Provider map timeout thành lỗi an toàn |
+| `AI_RETRY_ATTEMPTS` | 1–2, mặc định 2 | Chỉ retry network/5xx; timeout/429 không retry |
 | `AI_REQUESTS_PER_MINUTE` | Mặc định 2/UID | Đang áp bằng limiter in-memory một process |
 | `AI_REQUESTS_PER_DAY` | Mặc định 20/UID | Đang áp bằng limiter in-memory một process |
 
-Chỉ điền URL/key không tự bật OCR. `create_app()` chỉ load model một lần khi `OCR_PROVIDER=paddleocr`; nếu không, app gắn `UnconfiguredOcrProvider`. Model binary không nằm trong Git và lần chạy đầu cần mạng để tải vào cache. Cài môi trường riêng bằng `python -m pip install -r backend/requirements-ocr.lock`.
+Chỉ điền URL/key không tự bật provider. OCR cần `OCR_PROVIDER=paddleocr`; AI cần `AI_PROVIDER=gemini-openai` và đủ URL/key/model hợp lệ. `create_app()` chỉ load model OCR một lần khi được bật; model binary không nằm trong Git. Cài môi trường OCR riêng bằng `python -m pip install -r backend/requirements-ocr.lock`.
 
 Trên PaddlePaddle 3.3.1 Windows CPU, upstream issue [#79749](https://github.com/PaddlePaddle/Paddle/issues/79749) xác nhận OneDNN không xử lý một PIR double-array attribute của PP-OCRv6. HanLearn pin `OCR_ENABLE_MKLDNN=false`; bật lại sẽ bị Settings/test ngăn ở baseline cho đến khi upstream wheel có fix đã kiểm chứng. Không vá wheel và không tắt TLS verification.
 
 ## Ràng buộc adapter thật
 
 - OCR: gửi JPEG/PNG đã qua validation; không tin MIME/extension; giới hạn byte/pixel, timeout và map lỗi provider sang `503/504`. Không log token, key hoặc payload ảnh; không lưu ảnh lâu dài mặc định. WebP chỉ được preview/nhập tay ở Phase 06, chưa thuộc OCR API contract.
-- AI: nhận `vocabId` rồi lấy Hanzi/Pinyin/nghĩa từ corpus backend; không tin dữ liệu chuẩn do client gửi. Validate structured output, tối đa ba ví dụ, gắn `generatedByAi=true`, không ghi đè từ điển.
+- AI: nhận `vocabId` rồi lấy Hanzi/Pinyin/nghĩa từ corpus backend; không tin dữ liệu chuẩn do client gửi. Validate structured output, tối đa ba ví dụ, gắn `generatedByAi=true`, không ghi đè từ điển. Chỉ retry một lần với network/5xx; không retry timeout/429.
 - Multi-instance: thay limiter in-memory bằng store dùng chung có thao tác atomic trước production nhiều instance; quota phải theo UID đã xác minh.
 - Secret: dùng biến môi trường/secret manager, xoay key khi lộ; redact Authorization và provider headers khỏi log. Flutter chỉ nhận `API_BASE_URL` công khai.
 
