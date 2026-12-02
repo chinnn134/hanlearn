@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_app/core/app.dart';
+import 'package:flutter_app/core/data/sync_snapshot.dart';
 import 'package:flutter_app/features/auth/auth_session.dart';
 import 'package:flutter_app/features/auth/user_profile_repository.dart';
 import 'package:flutter_app/features/dictionary/dictionary_repository.dart';
@@ -80,7 +81,7 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<String> getIdToken() async => 'test-token';
+  Future<String> getIdToken({bool forceRefresh = false}) async => 'test-token';
 
   Future<void> dispose() => _changes.close();
 }
@@ -146,6 +147,7 @@ class FakeDictionaryRepository implements DictionaryRepository {
 class FakeSavedWordRepository implements SavedWordRepository {
   final saved = <String>{};
   bool fail = false;
+  bool fromCache = false;
 
   @override
   Future<bool> isSaved(String expectedUid, String vocabId) async =>
@@ -166,6 +168,14 @@ class FakeSavedWordRepository implements SavedWordRepository {
   }
 
   @override
+  Future<SyncSnapshot<SavedWord>> listSnapshot(String expectedUid) async =>
+      SyncSnapshot(
+        items: await list(expectedUid),
+        isFromCache: fromCache,
+        readLimit: 100,
+      );
+
+  @override
   Future<void> remove(String expectedUid, String vocabId) async {
     if (fail) throw StateError('Mất kết nối thử nghiệm');
     saved.remove(vocabId);
@@ -182,16 +192,36 @@ class FakeLearningRepository implements LearningRepository {
   final schedules = <String, ReviewSchedule>{};
   final results = <QuizResult>[];
   bool fail = false;
+  bool fromCache = false;
 
   @override
   Future<List<ReviewSchedule>> listSchedules(String expectedUid) async =>
       schedules.values.toList();
 
   @override
+  Future<SyncSnapshot<ReviewSchedule>> listSchedulesSnapshot(
+    String expectedUid,
+  ) async => SyncSnapshot(
+    items: await listSchedules(expectedUid),
+    isFromCache: fromCache,
+    readLimit: 100,
+  );
+
+  @override
   Future<List<QuizResult>> listQuizResults(
     String expectedUid, {
     int limit = 20,
   }) async => results.take(limit).toList();
+
+  @override
+  Future<SyncSnapshot<QuizResult>> listQuizResultsSnapshot(
+    String expectedUid, {
+    int limit = 20,
+  }) async => SyncSnapshot(
+    items: await listQuizResults(expectedUid, limit: limit),
+    isFromCache: fromCache,
+    readLimit: limit,
+  );
 
   @override
   Future<ReviewSchedule> recordFlashcardReview(
@@ -248,6 +278,107 @@ class FakeLearningRepository implements LearningRepository {
 }
 
 void main() {
+  testWidgets('dashboard summarizes saved, learned, due and recent quiz data', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository(
+      const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
+    );
+    final savedWords = FakeSavedWordRepository()
+      ..saved.addAll(['ocd-test', 'friend-test']);
+    final learning = FakeLearningRepository();
+    final now = DateTime.now();
+    learning.schedules['ocd-test'] = const ReviewScheduler().apply(
+      ReviewSchedule.initial('ocd-test', now),
+      ReviewRating.again,
+      now,
+    );
+    learning.results.add(
+      QuizResult(
+        id: 'recent',
+        score: 1,
+        totalQuestions: 2,
+        answeredQuestions: 1,
+        skippedQuestions: 1,
+        createdAt: now,
+        wordIds: const ['ocd-test', 'friend-test'],
+      ),
+    );
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          userProfileRepositoryProvider.overrideWithValue(
+            FakeUserProfileRepository(),
+          ),
+          savedWordRepositoryProvider.overrideWithValue(savedWords),
+          learningRepositoryProvider.overrideWithValue(learning),
+        ],
+        child: const HanLearnApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Quiz gần đây'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text('Từ đã lưu'), findsWidgets);
+    expect(find.text('Từ đã học'), findsOneWidget);
+    expect(find.text('Đến hạn hôm nay'), findsOneWidget);
+    expect(find.text('2'), findsWidgets);
+    expect(find.text('1/2 câu đúng'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Lịch sử học'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Lịch sử học'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Lịch sử quét sẽ xuất hiện sau khi OCR thật được tích hợp.'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.text('Lịch sử quét sẽ xuất hiện sau khi OCR thật được tích hợp.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('dashboard labels cached data instead of claiming sync', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository(
+      const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
+    );
+    final savedWords = FakeSavedWordRepository()..fromCache = true;
+    final learning = FakeLearningRepository()..fromCache = true;
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          userProfileRepositoryProvider.overrideWithValue(
+            FakeUserProfileRepository(),
+          ),
+          savedWordRepositoryProvider.overrideWithValue(savedWords),
+          learningRepositoryProvider.overrideWithValue(learning),
+        ],
+        child: const HanLearnApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Dữ liệu lưu cục bộ'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Dữ liệu lưu cục bộ'), findsOneWidget);
+    expect(find.text('Đã đồng bộ từ máy chủ'), findsNothing);
+  });
+
   testWidgets('dictionary searches and opens source-aware detail', (
     tester,
   ) async {
@@ -398,8 +529,50 @@ void main() {
     expect(find.textContaining('学习  xué xí'), findsOneWidget);
     await tester.tap(find.byTooltip('Bỏ lưu 学习'));
     await tester.pumpAndSettle();
+    expect(find.text('Bỏ lưu 学习?'), findsOneWidget);
+    expect(savedWords.saved, contains('ocd-test'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Bỏ lưu'));
+    await tester.pumpAndSettle();
     expect(find.text('Bạn chưa lưu từ nào.'), findsOneWidget);
     expect(savedWords.saved, isEmpty);
+  });
+
+  testWidgets('core navigation stays usable on a narrow large-text display', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 720);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final auth = FakeAuthRepository(
+      const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
+    );
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          userProfileRepositoryProvider.overrideWithValue(
+            FakeUserProfileRepository(),
+          ),
+          savedWordRepositoryProvider.overrideWithValue(
+            FakeSavedWordRepository(),
+          ),
+          learningRepositoryProvider.overrideWithValue(
+            FakeLearningRepository(),
+          ),
+        ],
+        child: const HanLearnApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byTooltip('Hồ sơ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tài khoản'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('flashcards load saved words, flip and record a rating', (
@@ -721,5 +894,40 @@ void main() {
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
     expect(find.text('Tên hiển thị: Người học'), findsOneWidget);
+  });
+
+  testWidgets('profile opens UID-scoped core settings', (tester) async {
+    final auth = FakeAuthRepository(
+      const AuthIdentity(uid: 'test-user', email: 'test@example.com'),
+    );
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          userProfileRepositoryProvider.overrideWithValue(
+            FakeUserProfileRepository(),
+          ),
+          savedWordRepositoryProvider.overrideWithValue(
+            FakeSavedWordRepository(),
+          ),
+          learningRepositoryProvider.overrideWithValue(
+            FakeLearningRepository(),
+          ),
+        ],
+        child: const HanLearnApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Hồ sơ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mở cài đặt'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('UID dữ liệu'), findsOneWidget);
+    expect(find.text('test-user'), findsOneWidget);
+    expect(find.text('Backend từ điển'), findsOneWidget);
+    expect(find.text('OCR'), findsOneWidget);
+    expect(find.text('AI giải thích'), findsOneWidget);
   });
 }
