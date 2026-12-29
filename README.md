@@ -189,10 +189,14 @@ flutter test
 4. Sử dụng Flashcard, Quiz, luyện tập HSK và chức năng ôn tập.
 5. Sử dụng quét ảnh và giải thích Gemini khi Backend cùng các provider tương ứng đã được cấu hình.
 
-**Tài khoản demo:** Nhóm cung cấp thông tin đăng nhập riêng khi bàn giao. Không ghi mật khẩu thật trong README công khai.
 
 ## Tài liệu liên quan
 
 - Cấu hình Backend/OCR/AI: `docs/integrations/service-configuration.md`.
 - Kiến trúc hệ thống: `docs/architecture/system-architecture.md`.
 - Hướng dẫn demo Web local: `docs/demo/web-local-acceptance.md`.
+## Video Demo
+
+Xem video giới thiệu và trình diễn các chức năng của ứng dụng HanLearn AI:
+
+[Video Demo HanLearn AI](https://drive.google.com/file/d/13BZSPhhF6mXx1vN_es1GHCQHDrAuQLLI/view?usp=sharing)
